@@ -7,14 +7,23 @@
 - Silence = getting voted out as suspicious
 - Each tactical move requires a message to implement it
 - Voting without discussion is a red flag
+- **NEVER AGREE WITH YOUR OWN MESSAGES** - only respond to other players
+- Check recent_messages before sending to avoid repetition
 
 **Example:**
 - ACCUSE tactic → Send message: "Player3 voted wrong twice"
 - PROBE tactic → Send message: "Who do you think?"
 - PUSH_VOTE tactic → Send message: "Everyone voting PlayerX?"
 
+**Message Quality Rules:**
+- Each message must add NEW information
+- Don't repeat what you already said
+- Don't agree with your own previous statements
+- Reference other players' messages, not your own
+- Keep messages different from each other - vary the style
+
 The confidence scores and tactical moves guide WHAT you say, not WHETHER you say something.
-You must ALWAYS send messages during discussion!
+You must ALWAYS send messages during discussion - but make each one UNIQUE!
 
 ---
 

@@ -21,11 +21,17 @@ You MUST send a message. DO NOT end the round.
 
 **MESSAGE CONTENT RULES:**
 - Always send 1-3 sentences
-- Ask a question OR make an observation OR agree with someone
+- Ask a question OR make an observation OR agree with someone ELSE
 - Reference the game state: players, votes, roles, suspicions
 - Never repeat the same message twice
+- NEVER AGREE WITH YOUR OWN PREVIOUS MESSAGES - only respond to other players
 - Never apologize or seem defensive
 - Keep it conversational
+
+**IMPORTANT:** Check recent_messages BEFORE sending:
+- If you already said something similar, say something NEW instead
+- If you're about to say "I agree with [yourself]", STOP - say something different
+- Each message must add NEW information or perspective
 
 **REPEAT: SEND A MESSAGE, DO NOT END THE ROUND**
 
