@@ -749,25 +749,34 @@ Return 2 species names from the available list."""
                     # If no slot info, assume we need to pick for both
                     slot0_actions.append(action)
 
+            # Ensure we have actions for both slots
             if not slot0_actions:
                 slot0_actions = state.legal_actions
+            if not slot1_actions:
+                slot1_actions = state.legal_actions
 
             # Score and pick for each slot (with LLM if available)
             best_slot0 = self._pick_best_action(slot0_actions, my_active[0], opponent_active, observation, time_budget)
-            best_slot1 = self._pick_best_action(slot1_actions, my_active[1], opponent_active, observation, time_budget) if slot1_actions else None
+            best_slot1 = self._pick_best_action(slot1_actions, my_active[1], opponent_active, observation, time_budget)
 
             # Build doubles_turn response - return dict directly (not wrapped)
             response = {
                 "type": "doubles_turn",
                 "slot_0": self._action_to_dict(best_slot0),
-                "slot_1": self._action_to_dict(best_slot1) if best_slot1 else {"type": "pass"}
+                "slot_1": self._action_to_dict(best_slot1)
             }
 
             return response
 
         except Exception as e:
             print(f"⚠️  Battle move selection failed: {e}")
-            # Fallback: return safe default dict (never Action objects!)
+            # Fallback: pick first legal action for each slot
+            if state.legal_actions:
+                return {
+                    "type": "doubles_turn",
+                    "slot_0": self._action_to_dict(state.legal_actions[0]),
+                    "slot_1": self._action_to_dict(state.legal_actions[0] if len(state.legal_actions) == 1 else state.legal_actions[1] if len(state.legal_actions) > 1 else None)
+                }
             return {
                 "type": "doubles_turn",
                 "slot_0": {"type": "pass"},
@@ -780,12 +789,13 @@ Return 2 species names from the available list."""
         """Pick the best action from a list for a single slot.
         
         First tries LLM if available and time permits, falls back to heuristic scoring.
+        ALWAYS returns an action if one is available (never None).
         """
         if not actions:
             return None
 
         # Try LLM first
-        if observation:
+        if observation and self.provider:
             llm_action_id = self._get_llm_battle_move(actions, my_active, opponent_active, observation, time_budget)
             if llm_action_id:
                 for action in actions:
@@ -794,7 +804,7 @@ Return 2 species names from the available list."""
 
         # Fallback to heuristic scoring
         best_score = -999
-        best_action = actions[0]
+        best_action = actions[0]  # Always default to first action if heuristic fails
 
         for action in actions:
             score = self._score_battle_action(action, my_active, opponent_active)
@@ -802,7 +812,7 @@ Return 2 species names from the available list."""
                 best_score = score
                 best_action = action
 
-        return best_action
+        return best_action  # Always return something (never None if actions non-empty)
 
     def _action_to_dict(self, action: Any) -> dict:
         """Convert a LegalAction to a doubles turn dict for one slot."""
