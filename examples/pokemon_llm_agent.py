@@ -861,6 +861,9 @@ Return 2 species names from the available list."""
 
         try:
             action_id = getattr(action, 'action_id', '')
+            action_label = getattr(action, 'label', '')
+
+            print(f"ℹ️  Parsing action: id={action_id!r}, label={action_label!r}")
 
             # Move: "move:<move_id>" or similar
             if 'move' in action_id.lower() or action_id.startswith('move:'):
@@ -869,25 +872,31 @@ Return 2 species names from the available list."""
                 target = 1  # Default to opponent slot 0
                 if hasattr(action, 'input') and isinstance(action.input, dict):
                     target = action.input.get("target", 1)
-                return {
+                result = {
                     "type": "move",
                     "move_id": move_id,
                     "target": target
                 }
+                print(f"✅ Move: {result}")
+                return result
 
             # Switch: "switch:<species>" or similar
             elif 'switch' in action_id.lower() or action_id.startswith('switch:'):
                 species = action_id.split(':')[-1] if ':' in action_id else action_id
-                return {
+                result = {
                     "type": "switch",
                     "species": species
                 }
+                print(f"✅ Switch: {result}")
+                return result
 
             # Pass/stay (implicit in action structure)
             else:
+                print(f"⚠️  Unknown action format, defaulting to pass")
                 return {"type": "pass"}
 
-        except Exception:
+        except Exception as e:
+            print(f"❌ Error parsing action {action}: {e}")
             return {"type": "pass"}
 
     def _get_llm_battle_move(
