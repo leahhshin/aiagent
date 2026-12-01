@@ -39,6 +39,7 @@ from examples.pokemon_battle_optimizer import (
     get_pokemon_types,
     score_move_quality,
 )
+from examples.battle_simulator import BattleSimulator, BattleState, PokemonState
 
 load_dotenv()
 
@@ -78,7 +79,7 @@ META_PRIORITY = {
 # ============================================================================
 
 class PokemonLLMAgent:
-    """LLM-based Pokemon agent with specialized strategy knowledge."""
+    """LLM-based Pokemon agent with specialized strategy knowledge + battle simulation."""
 
     def __init__(self):
         self.provider = None
@@ -92,6 +93,9 @@ class PokemonLLMAgent:
         self.opponent_team_names = []
         self.turn_count = 0
         self.last_llm_time = 0
+        
+        # Battle simulator for Phase B
+        self.simulator = BattleSimulator()
 
     def _get_pokemon_types(self, name: str) -> list[str]:
         """
@@ -847,19 +851,32 @@ Return 2 species names from the available list."""
     ) -> dict | None:
         """Pick best action from a list of options (move/switch/pass dicts).
         
+        Uses multi-stage ranking:
+        1. LLM decision (if available)
+        2. Phase B simulation (if enough time)
+        3. Heuristic scoring fallback
+        
         Returns the actual action dict {"type": "move"/"switch"/"pass", ...}
         """
         if not options:
             print(f"⚠️  No options for slot {slot_num}")
             return None
 
-        # Try LLM if available
+        # Try LLM if available (fastest)
         if observation and self.provider:
             llm_choice = self._get_llm_battle_move_from_options(
                 options, my_active, opponent_active, observation, time_budget, slot_num
             )
             if llm_choice:
                 return llm_choice
+
+        # Phase B: Try simulation-based ranking if enough time
+        if time_budget >= 10 and observation:
+            sim_choice = self._rank_actions_by_simulation(
+                options, my_active, opponent_active, observation, time_budget, slot_num
+            )
+            if sim_choice:
+                return sim_choice
 
         # Fallback: heuristic scoring
         best_score = -999
@@ -1011,6 +1028,113 @@ Return the INDEX of the BEST option from available choices."""
             print(f"⚠️  LLM battle action failed (falling back to heuristics): {e}")
             return None
 
+    def _rank_actions_by_simulation(
+        self, options: list[dict], my_active: str, opponent_active: list,
+        observation: dict, time_budget: float, slot_num: int
+    ) -> dict | None:
+        """Phase B: Rank actions by simulated turn outcomes.
+        
+        Simulates each action against likely opponent actions and scores the results.
+        Returns the best action dict, or None if simulation fails.
+        """
+        try:
+            # Build current battle state from observation
+            state = self._build_battle_state(observation)
+            if not state:
+                return None
+
+            start_time = time.time()
+            best_score = -999999
+            best_action = None
+
+            # Simulate each option
+            for i, option in enumerate(options):
+                if time.time() - start_time > time_budget * 0.8:  # Leave 20% buffer
+                    break
+
+                action_dict = option.get("action", {})
+                
+                # Predict likely opponent actions
+                opp_moves = observation.get("opponent_active_moves", [])
+                opp_switches = observation.get("opponent_switches", [])
+                opp_actions = self.simulator.predict_opponent_actions(state, opp_moves, opp_switches)
+
+                # Simulate against each opponent scenario
+                total_score = 0.0
+                for opp_action in opp_actions[:3]:  # Limit to top 3 likely actions
+                    new_state = self.simulator.simulate_turn(
+                        state,
+                        my_actions={"slot_0": action_dict, "slot_1": {"type": "pass"}},
+                        opp_actions={"slot_0": opp_action, "slot_1": {"type": "pass"}}
+                    )
+                    
+                    outcome_score = self.simulator._score_state(state, new_state)
+                    total_score += outcome_score
+
+                avg_score = total_score / max(len(opp_actions[:3]), 1)
+                
+                if avg_score > best_score:
+                    best_score = avg_score
+                    best_action = action_dict
+
+                print(f"  🔮 Sim slot{slot_num} opt{i}: {option.get('label')} → score {avg_score:.1f}")
+
+            if best_action:
+                elapsed = time.time() - start_time
+                print(f"✨ Phase B simulation chose best action in {elapsed:.2f}s (slot {slot_num})")
+                return best_action
+
+            return None
+
+        except Exception as e:
+            print(f"⚠️  Simulation failed (falling back): {e}")
+            return None
+
+    def _build_battle_state(self, observation: dict) -> BattleState | None:
+        """Build a BattleState from observation data for simulation.
+        
+        Extracts Pokemon info from observation and constructs state objects.
+        """
+        try:
+            my_active = observation.get("my_active", [])
+            opp_active = observation.get("opponent_active", [])
+            
+            if not my_active or not opp_active:
+                return None
+
+            # Extract Pokemon info (name, HP, types)
+            my_slot0_name = my_active[0] if isinstance(my_active, list) and len(my_active) > 0 else "unknown"
+            my_slot1_name = my_active[1] if isinstance(my_active, list) and len(my_active) > 1 else "unknown"
+            opp_slot0_name = opp_active[0] if isinstance(opp_active, list) and len(opp_active) > 0 else "unknown"
+            opp_slot1_name = opp_active[1] if isinstance(opp_active, list) and len(opp_active) > 1 else "unknown"
+
+            # Get HP values (observation may have hp_field or health percentages)
+            my_slot0_hp = observation.get("my_hp", [100, 100])[0]
+            my_slot1_hp = observation.get("my_hp", [100, 100])[1] if len(observation.get("my_hp", [100, 100])) > 1 else 100
+            opp_slot0_hp = observation.get("opponent_hp", [100, 100])[0]
+            opp_slot1_hp = observation.get("opponent_hp", [100, 100])[1] if len(observation.get("opponent_hp", [100, 100])) > 1 else 100
+
+            # Get types
+            my_slot0_types = self._get_pokemon_types(my_slot0_name)
+            my_slot1_types = self._get_pokemon_types(my_slot1_name)
+            opp_slot0_types = self._get_pokemon_types(opp_slot0_name)
+            opp_slot1_types = self._get_pokemon_types(opp_slot1_name)
+
+            state = BattleState(
+                my_slot0=PokemonState(my_slot0_name, my_slot0_hp, 100, my_slot0_types),
+                my_slot1=PokemonState(my_slot1_name, my_slot1_hp, 100, my_slot1_types),
+                opp_slot0=PokemonState(opp_slot0_name, opp_slot0_hp, 100, opp_slot0_types),
+                opp_slot1=PokemonState(opp_slot1_name, opp_slot1_hp, 100, opp_slot1_types),
+                weather=observation.get("weather", "none"),
+                terrain=observation.get("terrain", "none"),
+                turn=observation.get("turn", 0)
+            )
+            
+            return state
+
+        except Exception as e:
+            print(f"⚠️  Failed to build battle state: {e}")
+            return None
 
 
 def create_agent() -> PokemonLLMAgent:
