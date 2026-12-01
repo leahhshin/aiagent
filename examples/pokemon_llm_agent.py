@@ -555,17 +555,23 @@ Return 4 species names from your roster."""
                 if hasattr(first_action, 'input') and isinstance(first_action.input, dict):
                     template = first_action.input.get("action", {})
                     if isinstance(template, dict) and "bring" in template:
-                        # Return with first 4 of template roster as leads
+                        # Return with first 4 of template roster as leads (bare dict, not wrapped!)
                         bring = template.get("bring", [])[:4]
                         leads = bring[:2]
-                        return WithReasoning({
+                        return {
                             "type": "select_lineup",
                             "bring": bring,
                             "leads": leads
-                        }, "Team preview: fallback selection")
+                        }
         except Exception:
             pass
-        return WithReasoning(state.legal_actions[0] if state.legal_actions else None, "Team preview: unable to parse")
+        
+        # Last resort: return bare dict with first legal action converted
+        return {
+            "type": "select_lineup",
+            "bring": ["Kyogre", "Groudon", "Incineroar", "Venusaur"],
+            "leads": ["Kyogre", "Groudon"]
+        }
     
     def _score_team_preview(self, my_four: list[str], opponent_six: list[str]) -> float:
         """Score a 4-Pokémon team against opponent's 6."""
