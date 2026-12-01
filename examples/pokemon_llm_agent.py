@@ -436,14 +436,14 @@ Your response MUST be valid JSON."""
             # Choose best 2 leads from the 4
             best_leads = self._choose_leads_fast(best_4, opp_poke_names)
 
-            # Build response dict matching GAMES.md
+            # Build response dict matching GAMES.md - return dict directly (not wrapped)
             response = {
                 "type": "select_lineup",
                 "bring": best_4,
                 "leads": best_leads
             }
 
-            return WithReasoning(response, f"Team selected: {', '.join(best_leads)} as leads")
+            return response
 
         except Exception as e:
             print(f"⚠️  Team preview failed: {e}")
@@ -560,21 +560,21 @@ Your response MUST be valid JSON."""
             best_slot0 = self._pick_best_action(slot0_actions, my_active[0], opponent_active)
             best_slot1 = self._pick_best_action(slot1_actions, my_active[1], opponent_active) if slot1_actions else None
 
-            # Build doubles_turn response
+            # Build doubles_turn response - return dict directly (not wrapped)
             response = {
                 "type": "doubles_turn",
                 "slot_0": self._action_to_dict(best_slot0),
                 "slot_1": self._action_to_dict(best_slot1) if best_slot1 else {"type": "pass"}
             }
 
-            return WithReasoning(response, "Battle move selected")
+            return response
 
         except Exception as e:
             print(f"⚠️  Battle move selection failed: {e}")
-            # Fallback: return first legal action (platform will reject if not in proper format)
+            # Fallback: return first legal action
             if state.legal_actions:
-                return WithReasoning(state.legal_actions[0], "Battle: fallback move")
-            return WithReasoning(None, "Battle: no legal actions")
+                return state.legal_actions[0]
+            return None
 
     def _pick_best_action(self, actions: list, my_active: str, opponent_active: list) -> Any:
         """Pick the best action from a list for a single slot."""
