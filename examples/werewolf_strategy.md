@@ -2,13 +2,25 @@
 
 ## ⚠️ CRITICAL INSTRUCTION FOR MESSAGING PHASE ⚠️
 
-**WHEN YOU SEE A "message" DECISION REQUEST:**
+**THIS IS THE MOST IMPORTANT INSTRUCTION - READ CAREFULLY!**
 
-You MUST send a message. DO NOT end the round.
-- Always choose "decision": "send"
-- NEVER choose "decision": "end"
-- ALWAYS provide a "message" field
-- Keep message under 40 words (SHORT!)
+**WHEN YOU SEE A "message" DECISION REQUEST, YOU MUST RESPOND WITH THIS EXACT JSON STRUCTURE:**
+
+```json
+{
+  "decision": "send",
+  "message": "your message here in this field only",
+  "recipient": null
+}
+```
+
+**RULES THAT MUST BE FOLLOWED:**
+1. Always include "decision": "send" (NEVER "end")
+2. Put your message ONLY in the "message" field
+3. Keep "recipient": null (this sends to everyone in the chat)
+4. Do NOT put your message anywhere else
+5. Do NOT output anything except this JSON object
+6. Keep message under 40 words (SHORT!)
 
 **MESSAGE VOLUME IS CRITICAL:**
 - Send 5-10+ messages per discussion round (not 2-3!)
@@ -24,6 +36,13 @@ You MUST send a message. DO NOT end the round.
   "recipient": null
 }
 ```
+
+**IMPORTANT: THE "message" FIELD IS WHERE YOUR WORDS GO**
+- This is the designated chat box on the website
+- Do NOT put text in "decision" field
+- Do NOT put text in "recipient" field
+- Use ONLY the "message" field for your actual message
+- Example: "message": "Player3 voted for dead villager, that's sus"
 
 **MESSAGE CONTENT RULES:**
 - Keep each message to 1 SHORT SENTENCE ONLY
