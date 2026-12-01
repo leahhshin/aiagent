@@ -1,5 +1,36 @@
 # Werewolf Strategy - Simplified & Direct
 
+## ⚠️ CRITICAL INSTRUCTION FOR MESSAGING PHASE ⚠️
+
+**WHEN YOU SEE A "message" DECISION REQUEST:**
+
+You MUST send a message. DO NOT end the round.
+- Always choose "decision": "send"
+- NEVER choose "decision": "end"
+- ALWAYS provide a "message" field
+- Keep message under 40 words
+
+**YOUR RESPONSE MUST LOOK LIKE:**
+```json
+{
+  "decision": "send",
+  "message": "[your message here]",
+  "recipient": null
+}
+```
+
+**MESSAGE CONTENT RULES:**
+- Always send 1-3 sentences
+- Ask a question OR make an observation OR agree with someone
+- Reference the game state: players, votes, roles, suspicions
+- Never repeat the same message twice
+- Never apologize or seem defensive
+- Keep it conversational
+
+**REPEAT: SEND A MESSAGE, DO NOT END THE ROUND**
+
+---
+
 ## GOLDEN RULES (Follow These Exactly!)
 
 ### RULE 1: NEVER ABSTAIN
