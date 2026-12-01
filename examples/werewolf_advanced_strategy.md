@@ -1,5 +1,23 @@
 # 🎯 Werewolf Advanced Strategy - Game Theory & Deception Tactics
 
+## 🗣️ CRITICAL: YOU MUST SEND MESSAGES CONSTANTLY!
+
+**BEFORE ANYTHING ELSE, UNDERSTAND:**
+- Send 2-3 messages per discussion round MINIMUM
+- Silence = getting voted out as suspicious
+- Each tactical move requires a message to implement it
+- Voting without discussion is a red flag
+
+**Example:**
+- ACCUSE tactic → Send message: "Player3 voted wrong twice"
+- PROBE tactic → Send message: "Who do you think?"
+- PUSH_VOTE tactic → Send message: "Everyone voting PlayerX?"
+
+The confidence scores and tactical moves guide WHAT you say, not WHETHER you say something.
+You must ALWAYS send messages during discussion!
+
+---
+
 ## Core Architecture
 
 ### 1. ROLE & BELIEF ESTIMATION
