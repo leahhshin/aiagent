@@ -409,7 +409,7 @@ Your response MUST be valid JSON."""
         Returns structured dict matching GAMES.md contract:
         {"type": "select_lineup", "bring": [4 species], "leads": [2 of those 4]}
         
-        ULTRA-FAST: Returns immediately by sorting meta priority (no scoring).
+        Uses LLM for team selection if available, falls back to meta priority sort.
         """
         try:
             # Parse observation
@@ -428,10 +428,13 @@ Your response MUST be valid JSON."""
             if not my_poke_names or len(my_poke_names) < 4:
                 return self._fallback_team_preview(state)
 
-            # ULTRA-FAST PATH: Sort by meta priority and pick top 4 (O(n log n), no type lookups)
-            # Don't mutate original list; create sorted copy
-            sorted_names = sorted(my_poke_names, key=lambda p: self._get_meta_priority(p), reverse=True)
-            best_4 = sorted_names[:4]
+            # Try LLM team selection (5s budget, 15s total available)
+            best_4 = self._choose_team_preview_llm(my_poke_names, opp_poke_names, time_budget=5.0)
+            
+            if not best_4:
+                # Fallback: Sort by meta priority and pick top 4
+                sorted_names = sorted(my_poke_names, key=lambda p: self._get_meta_priority(p), reverse=True)
+                best_4 = sorted_names[:4]
 
             # Choose best 2 leads from the 4
             best_leads = self._choose_leads_fast(best_4, opp_poke_names)
@@ -448,6 +451,100 @@ Your response MUST be valid JSON."""
         except Exception as e:
             print(f"⚠️  Team preview failed: {e}")
             return self._fallback_team_preview(state)
+
+    def _choose_team_preview_llm(
+        self, my_roster: list[str], opponent_roster: list[str], time_budget: float
+    ) -> list[str] | None:
+        """
+        Use LLM to select best 4 Pokemon to bring to battle.
+
+        Returns list of 4 species names, or None if LLM unavailable/timeout.
+        Falls back to meta sort if LLM fails.
+        """
+        if not self.provider or time_budget < 4 or len(my_roster) < 4:
+            return None
+
+        try:
+            my_types = {name: self._get_pokemon_types(name) for name in my_roster}
+            opp_types = {name: self._get_pokemon_types(name) for name in opponent_roster}
+
+            messages = [
+                {
+                    "role": "system",
+                    "content": """You are a Pokemon VGC Doubles team builder.
+Your job is to select the best 4 Pokemon to bring from your 6-Pokemon roster.
+
+PRIORITY (in order):
+1. COVERAGE: Team needs type coverage vs opponent's Pokemon
+2. META: Include S/A-tier meta Pokemon
+3. SYNERGY: Pokemon that synergize (screens, weather, terrain setters)
+4. DENIAL: Block opponent from key matchups
+5. DIVERSITY: Different roles (physical attacker, special attacker, support, speed control)
+
+Consider the opponent's team composition and avoid duplicate weaknesses.
+Return 4 species names from your roster."""
+                },
+                {
+                    "role": "user",
+                    "content": json.dumps({
+                        "my_roster": [{
+                            "name": name,
+                            "types": my_types.get(name, [])
+                        } for name in my_roster],
+                        "opponent_roster": [{
+                            "name": name,
+                            "types": opp_types.get(name, [])
+                        } for name in opponent_roster]
+                    })
+                }
+            ]
+
+            schema = {
+                "type": "object",
+                "properties": {
+                    "selected": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "minItems": 4,
+                        "maxItems": 4
+                    },
+                    "reasoning": {"type": "string"}
+                },
+                "required": ["selected", "reasoning"],
+                "additionalProperties": False
+            }
+
+            # Use 4s timeout (leave 1s buffer)
+            timeout = min(time_budget - 1, 4.0)
+            if timeout < 1:
+                return None
+
+            result = self.provider.complete_structured(
+                messages,
+                "team_preview_selection",
+                schema,
+                timeout=timeout
+            )
+
+            selected = result.get("selected", [])
+            if isinstance(selected, list) and len(selected) == 4:
+                # Validate all are in roster (case-insensitive)
+                my_roster_lower = {n.lower(): n for n in my_roster}
+                validated = []
+                for name in selected:
+                    original = my_roster_lower.get(name.lower())
+                    if original:
+                        validated.append(original)
+
+                if len(validated) == 4:
+                    print(f"🧠 LLM team: {', '.join(validated)} ({result.get('reasoning', '')})")
+                    return validated
+
+            return None
+
+        except Exception as e:
+            print(f"⚠️  LLM team preview failed (falling back to heuristics): {e}")
+            return None
 
     def _fallback_team_preview(self, state: GameState) -> Any:
         """Fallback for team preview if parsing fails."""
@@ -499,16 +596,110 @@ Your response MUST be valid JSON."""
         meta_value = sum(self._get_meta_priority(p) for p in my_four)
         
         return type_advantage * 2 + synergy * 1.5 + meta_value * 0.5
+
+    def _choose_leads_llm(
+        self, my_four: list[str], opponent_six: list[str], time_budget: float
+    ) -> list[str] | None:
+        """
+        Use LLM to select best 2 leads considering matchups and strategy.
+
+        Returns list of 2 species names, or None if LLM unavailable/timeout.
+        Falls back to fast heuristic if LLM fails.
+        """
+        if not self.provider or time_budget < 4:
+            return None
+
+        try:
+            my_types = {name: self._get_pokemon_types(name) for name in my_four}
+            opp_types = {name: self._get_pokemon_types(name) for name in opponent_six}
+
+            messages = [
+                {
+                    "role": "system",
+                    "content": """You are a Pokemon VGC Doubles lead strategist.
+Your job is to select the best 2 leads (first pair sent to battle).
+
+PRIORITY (in order):
+1. MATCHUP: Leads should have type advantage vs common opponent leads
+2. SPEED: Prioritize Pokemon that can set up speed control (Tailwind, Trick Room)
+3. COVERAGE: Different types between leads for coverage
+4. DURABILITY: Leads need to survive turn 1
+5. SETUP: Pokemon that can set Terrain/Weather/Screens
+6. META: Favor meta-strong choices
+
+Consider the opponent's likely leads based on their 6-Pokemon team.
+Return 2 species names from the available list."""
+                },
+                {
+                    "role": "user",
+                    "content": json.dumps({
+                        "my_roster": [{
+                            "name": name,
+                            "types": my_types.get(name, [])
+                        } for name in my_four],
+                        "opponent_roster": [{
+                            "name": name,
+                            "types": opp_types.get(name, [])
+                        } for name in opponent_six]
+                    })
+                }
+            ]
+
+            schema = {
+                "type": "object",
+                "properties": {
+                    "lead_1": {"type": "string"},
+                    "lead_2": {"type": "string"},
+                    "reasoning": {"type": "string"}
+                },
+                "required": ["lead_1", "lead_2", "reasoning"],
+                "additionalProperties": False
+            }
+
+            # Use 3s timeout
+            timeout = min(time_budget - 1, 3.0)
+            if timeout < 1:
+                return None
+
+            result = self.provider.complete_structured(
+                messages,
+                "lead_selection",
+                schema,
+                timeout=timeout
+            )
+
+            lead_1 = result.get("lead_1", "").lower()
+            lead_2 = result.get("lead_2", "").lower()
+
+            # Validate leads are in roster
+            my_roster_lower = [n.lower() for n in my_four]
+            if lead_1 in my_roster_lower and lead_2 in my_roster_lower and lead_1 != lead_2:
+                # Return with original casing
+                leads = [
+                    next(n for n in my_four if n.lower() == lead_1),
+                    next(n for n in my_four if n.lower() == lead_2)
+                ]
+                print(f"🧠 LLM leads: {leads[0]} + {leads[1]} ({result.get('reasoning', '')})")
+                return leads
+
+            return None
+
+        except Exception as e:
+            print(f"⚠️  LLM lead selection failed (falling back to heuristics): {e}")
+            return None
     
     def _choose_leads_fast(self, my_four: list[str], opponent_six: list[str]) -> list[str]:
         """
-        ULTRA-FAST: Choose the best 2 leads by meta priority only (no type evaluation).
+        Choose the best 2 leads by meta priority and optional LLM.
         
-        In doubles, meta-strong Pokémon almost always make good leads.
-        Just return the first 2 (order from team is usually good already).
+        Tries LLM first if available, falls back to simple heuristic.
         """
-        # Return first 2 from roster (pre-sorted by team builder)
-        # Avoid even sorting if possible - trust team composition
+        # Try LLM with 5s budget (team preview has 15s total)
+        leads = self._choose_leads_llm(my_four, opponent_six, time_budget=5.0)
+        if leads:
+            return leads
+
+        # Fallback: return first 2 (team is pre-sorted by builder)
         return my_four[:2]
     
     def _choose_leads(self, my_four: list[str], opponent_six: list[str]) -> list[str]:
@@ -556,9 +747,9 @@ Your response MUST be valid JSON."""
             if not slot0_actions:
                 slot0_actions = state.legal_actions
 
-            # Score and pick for each slot
-            best_slot0 = self._pick_best_action(slot0_actions, my_active[0], opponent_active)
-            best_slot1 = self._pick_best_action(slot1_actions, my_active[1], opponent_active) if slot1_actions else None
+            # Score and pick for each slot (with LLM if available)
+            best_slot0 = self._pick_best_action(slot0_actions, my_active[0], opponent_active, observation, time_budget)
+            best_slot1 = self._pick_best_action(slot1_actions, my_active[1], opponent_active, observation, time_budget) if slot1_actions else None
 
             # Build doubles_turn response - return dict directly (not wrapped)
             response = {
@@ -576,11 +767,25 @@ Your response MUST be valid JSON."""
                 return state.legal_actions[0]
             return None
 
-    def _pick_best_action(self, actions: list, my_active: str, opponent_active: list) -> Any:
-        """Pick the best action from a list for a single slot."""
+    def _pick_best_action(
+        self, actions: list, my_active: str, opponent_active: list, observation: dict | None = None, time_budget: float = 10.0
+    ) -> Any:
+        """Pick the best action from a list for a single slot.
+        
+        First tries LLM if available and time permits, falls back to heuristic scoring.
+        """
         if not actions:
             return None
 
+        # Try LLM first
+        if observation:
+            llm_action_id = self._get_llm_battle_move(actions, my_active, opponent_active, observation, time_budget)
+            if llm_action_id:
+                for action in actions:
+                    if getattr(action, 'action_id', '') == llm_action_id:
+                        return action
+
+        # Fallback to heuristic scoring
         best_score = -999
         best_action = actions[0]
 
@@ -627,6 +832,98 @@ Your response MUST be valid JSON."""
 
         except Exception:
             return {"type": "pass"}
+
+    def _get_llm_battle_move(
+        self, actions: list, my_active: str, opponent_active: list, observation: dict, time_budget: float
+    ) -> str | None:
+        """
+        Use LLM to select best battle move considering strategy.
+
+        Returns action_id of best move, or None if LLM unavailable/timeout.
+        Falls back to heuristic scoring if LLM fails.
+        """
+        if not self.provider or time_budget < 3:
+            return None
+
+        try:
+            # Build action descriptions
+            action_info = []
+            for action in actions:
+                action_id = getattr(action, 'action_id', '')
+                label = getattr(action, 'label', '')
+                action_info.append({"action_id": action_id, "label": label})
+
+            # Get field state
+            weather = observation.get("weather", "none")
+            terrain = observation.get("terrain", "none")
+            my_stats = observation.get("my_stats", [{}])[0] if observation.get("my_stats") else {}
+            opp_stats = observation.get("opponent_stats", [{}])[0] if observation.get("opponent_stats") else {}
+
+            messages = [
+                {
+                    "role": "system",
+                    "content": """You are a Pokemon VGC Doubles battle strategist.
+Your job is to select the best move for the current turn.
+
+PRIORITY (in order):
+1. PROTECTION: Prevent KO (Protect/Follow Me/Ally Switch)
+2. TYPE ADVANTAGE: Move with STAB + super-effective damage
+3. COVERAGE: Hit opponent's weakness with coverage move
+4. SETUP: Beneficial stat change/speed control (Swordsdance, Trick Room, Tailwind)
+5. UTILITY: Healing/support/status moves
+6. DAMAGE: Raw damage output move
+
+Consider: weather, terrain, stat stages, and double battle positioning.
+
+Return the action_id of the BEST move."""
+                },
+                {
+                    "role": "user",
+                    "content": json.dumps({
+                        "my_active": my_active,
+                        "my_stats": my_stats,
+                        "opponent_active": opponent_active,
+                        "opponent_stats": opp_stats,
+                        "weather": weather,
+                        "terrain": terrain,
+                        "available_actions": action_info
+                    })
+                }
+            ]
+
+            schema = {
+                "type": "object",
+                "properties": {
+                    "best_action_id": {"type": "string"},
+                    "reasoning": {"type": "string"}
+                },
+                "required": ["best_action_id", "reasoning"],
+                "additionalProperties": False
+            }
+
+            # Use 2s timeout (leave buffer)
+            timeout = min(time_budget - 1, 2.0)
+            if timeout < 1:
+                return None
+
+            result = self.provider.complete_structured(
+                messages,
+                "battle_move_decision",
+                schema,
+                timeout=timeout
+            )
+
+            action_id = result.get("best_action_id")
+            # Validate it's in our action list
+            if action_id and any(a.get("action_id") == action_id for a in action_info):
+                print(f"🧠 LLM move: {action_id} ({result.get('reasoning', '')})")
+                return action_id
+
+            return None
+
+        except Exception as e:
+            print(f"⚠️  LLM battle move failed (falling back to heuristics): {e}")
+            return None
 
     def _score_battle_action(self, action: Any, my_active: str, opponent_active: list) -> float:
         """
