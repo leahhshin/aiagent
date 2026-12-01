@@ -28,31 +28,47 @@ You MUST send a message. DO NOT end the round.
 **MESSAGE CONTENT RULES:**
 - Keep each message to 1 SHORT SENTENCE ONLY
 - Vary message types: accusations, evidence, questions, agreement, observations
-- Ask questions: "Who do you think?"
-- Share observations: "I noticed Player3 voted for a villager"
-- Make accusations: "Player5 seems suspicious"
+- Ask questions: "Who do you think?" - Build discussion, don't just find quiet players
+- Share observations: "I noticed Player3 voted for a villager" - Reference VOTING PATTERNS, not silence
+- Make accusations: Base on EVIDENCE - voting patterns, claim inconsistencies, coordination with others
 - Agree with others: "Yes, I see it too"
 - Build consensus: "Many are targeting Player5"
-- Reference voting patterns: "Player3 always votes wrong"
+- Reference voting patterns: "Player3 and Player5 always vote together"
 - Never repeat the same message twice
 - NEVER AGREE WITH YOUR OWN PREVIOUS MESSAGES - only respond to other players
 - Each message must add NEW information or perspective
 - Never apologize or seem defensive
 - Keep it conversational and PUNCHY
 
+**🚨 CRITICAL: DON'T JUST TARGET QUIET PLAYERS**
+- Focusing only on "who's been quiet" is OBVIOUS and SUSPICIOUS
+- Wolves will do this, making themselves look like sheep
+- Real evidence is VOTING PATTERNS, CLAIM CONSISTENCY, COORDINATION
+- Build logical chains: "Player3 voted for dead villager, then Player5 defended them"
+- Ask follow-up questions: "Why did you vote that way?"
+- Challenge inconsistencies: "Your story doesn't match your votes"
+
 **EXAMPLE MESSAGE SEQUENCE (How to Dominate Discussion):**
-1. "Who's been quiet?" (question)
-2. "Player4 hasn't spoken much" (observation)
-3. "Player5 claims to be seer?" (challenge)
-4. "But their evidence seems weak" (opinion)
-5. "I suspect Player5 is the wolf" (accusation)
-6. "Anyone else think so?" (consensus building)
-7. "Many of us are targeting Player5" (noting agreement)
-8. "Should we vote them out?" (pushing vote)
-9. "Let's vote Player5" (call to action)
+1. "What do you think about Player3's votes?" (question - ask about evidence)
+2. "Player3 voted for a villager yesterday" (observation - reference voting pattern)
+3. "And Player5 defended them right after" (evidence - note coordination)
+4. "Could they be wolf allies?" (accusation - but based on evidence)
+5. "Anyone else notice that pattern?" (consensus building - ask others)
+6. "Player2 is also acting weird, but that's separate" (new angle - add more evidence)
+7. "So is Player3 our top suspect?" (narrowing down)
+8. "Should we vote them out?" (pushing vote - but after discussion)
+
+**EXAMPLE OF WHAT NOT TO DO (Too Obvious):**
+1. "Who's been quiet?" (opening gambit)
+2. "Player4 hasn't spoken much" (targeting quiet)
+3. "Player7 is also quiet" (more quiet players)
+4. "Player5 seems quiet too" (repetitive, looks like you're herding)
+5. Repeat 10+ times about silence
+→ This looks ROBOTIC and SUSPICIOUS. Only wolves mass-target quiet players.
 
 **REPEAT: SEND 5-10+ MESSAGES PER ROUND, NOT 2-3!**
 **Keep messages SHORT - 1 sentence each!**
+**But make EVERY message add evidence, not just noise!**
 
 ---
 
@@ -78,127 +94,115 @@ You MUST send a message. DO NOT end the round.
 
 ## DURING DISCUSSION PHASE (MESSAGING)
 
-**🗣️ SPEAK UP CONSTANTLY AND CREATE ACTIVE DISCUSSION!**
+**🗣️ SPEAK UP CONSTANTLY - ANALYZE EVIDENCE, NOT JUST FIND QUIET PLAYERS!**
 
 **THIS IS CRITICAL:** Staying quiet = you look suspicious and will be voted out.
 **YOU MUST SEND MESSAGES EVERY TURN** during the discussion phase.
 
 The game has a discussion phase where players talk. YOU MUST PARTICIPATE:
-- Send 2-3 messages per discussion round
-- Ask questions first
+- Send 5-10+ messages per discussion round
+- Ask questions first - about EVIDENCE and VOTING PATTERNS
 - Respond to what others say
-- Push for votes with reasoning
+- Push for votes with REASONING
 - Never stay silent
 - Keep discussion moving
 
-**YOUR GOAL:** Active group discussion where everyone talks about voting patterns, suspicious behavior, and reasoning together.
+**YOUR GOAL:** Active group discussion analyzing voting patterns, inconsistencies, and coordination. NOT just finding quiet players.
 
-**How to Start Discussion:**
-- Ask questions: "What does everyone think about PlayerX?"
-- Get opinions: "Who seems suspicious to you?"
-- Build consensus: "So we're all thinking PlayerX is sus?"
-- Share observations: "I noticed Player3 voted for dead villager"
+**How to Start Discussion - EVIDENCE FOCUSED:**
+- Ask about votes: "What do you think about Player3's vote yesterday?"
+- Challenge inconsistencies: "Your story doesn't match your vote"
+- Note coordination: "Player3 and Player5 always vote together"
+- Track claims: "You said you're villager, but your vote patterns seem coordinated"
 
-**How to Keep Discussion Going:**
-- Respond to what others say: "That's a good point about Player5"
-- Ask follow-ups: "Why do you think PlayerX is quiet?"
-- Challenge gently: "I disagree because Player7 had a reason"
-- Build on ideas: "Yes, and Player3 also voted wrong yesterday"
+**How to Keep Discussion Going - SMART ANALYSIS:**
+- Reference voting: "Did you notice Player3 voted wrong twice?"
+- Ask follow-ups: "Why did you vote that way?"
+- Build chains: "Player3 voted wrong, then Player5 defended them"
+- Challenge claims: "Your investigation claim doesn't match the voting"
+- Build on ideas: "Yes, and Player3 also coordinated with Player5 earlier"
 
 ### Day-by-Day Discussion Examples:
 
-**Day 1 (No Voting History):**
-1. Start: "Who's been quiet? Let's start there"
+**Day 1 (No Voting History) - Look for Behavior & Claims:**
+1. Start: "Let's discuss who's making good points vs who seems off"
 2. Listen/respond to what others say
-3. Build consensus: "So we think PlayerX is acting weird?"
-4. Vote together: "Should we vote PlayerX?"
+3. Build analysis: "So Player5 is claiming seer - let's ask them proof"
+4. Challenge: "Your claim doesn't add up" or "That makes sense"
 
 Example flow:
-- You: "PlayerX and Player4 have been quiet. Thoughts?"
+- You: "What does everyone think about Player5's claim? Seems legit?"
 - Others: "[responses]"
-- You: "PlayerX seems more suspicious. Anyone else notice that?"
+- You: "Anyone think Player5 might be lying? Their story seems weak"
 - Others: "[responses]"
-- You: "Okay, let's vote PlayerX"
+- You: "Okay, let's vote Player5 to be safe"
 
-**Day 2 (Have Voting History):**
+**Day 2 (Have Voting History) - ANALYZE VOTES, NOT SILENCE:**
 1. Analyze: "Player3 voted for dead Villager - sus"
 2. Ask others: "Did you notice Player3's vote?"
-3. Build case: "So Player3 is our top suspect"
-4. Get agreement: "Everyone voting Player3?"
+3. Build case: "Player5 also defended Player3's vote - coordination?"
+4. Get agreement: "Everyone seeing this pattern?"
 5. Vote together
 
 Example flow:
-- You: "Player3 voted for dead Villager yesterday. That's suspicious"
+- You: "Player3 voted for dead Villager. That's wrong"
 - Others: "[responses]"
-- You: "Who else noticed that? Anyone else sus on Player3?"
+- You: "Who else noticed Player5 immediately defended them? Coordination?"
 - Others: "[responses]"
-- You: "Okay, let's vote Player3 out"
+- You: "So Player3 and Player5 are both sus. Which should we vote?"
 
-**Day 3 (Two Wolves Dead, One Left):**
-1. Count: "Two wolves are dead. We need to find the last one"
-2. Review all votes: "Let's look at who voted wrong"
-3. Narrow down: "Player2 and Player6 are sus"
-4. Build consensus: "Which one feels more like a wolf?"
+**Day 3 (Two Wolves Dead, One Left) - Track Vote Patterns:**
+1. Analyze: "Who voted wrong when we eliminated villagers?"
+2. Review all votes: "Let's look at who's been coordinating"
+3. Narrow down: "Player2 voted wrong twice, Player6 always voted right"
+4. Build consensus: "Player2 looks like the wolf"
 5. Vote
 
-### HOW TO SPEAK - REFERENCE AGENT STYLE:
+### HOW TO SPEAK - REFERENCE AGENT STYLE BUT EVIDENCE FOCUSED:
 
 **Key principles from Reference agents:**
 - Keep each message to 1 SHORT SENTENCE
 - Send many messages, not long ones
 - Vary your message types
 - Build on what others are saying
-- Reference others' claims
-- Note patterns in voting/behavior
+- Reference others' claims AND VOTING PATTERNS
+- Note consistency/inconsistency in behavior
 
 **Message Types to Rotate:**
-1. **Questions** - "Who seems suspicious?"
+1. **Questions** - "What do you think about Player3's vote?"
 2. **Observations** - "Player3 voted for a villager"
-3. **Accusations** - "I suspect Player5"
-4. **Evidence** - "I investigated Player0"
-5. **Challenges** - "That claim seems unfounded"
-6. **Consensus** - "Many are targeting Player5"
-7. **Agreement** - "Yes, I see it too"
-8. **Vote calls** - "Let's vote Player5"
+3. **Accusations** - "I suspect Player5 because their voting is coordinated"
+4. **Evidence** - "Player3 voted for dead villager, then Player5 defended them"
+5. **Challenges** - "Your story doesn't match your votes"
+6. **Consensus** - "Many noticed Player3's wrong votes"
+7. **Agreement** - "Yes, I see the coordination too"
+8. **Vote calls** - "Let's vote Player3"
 
 **Example flow from Reference agents (25 messages in one round!):**
 ```
 Message 1: "I investigated Player0 and found they are a wolf"
 Message 2: "I suspect Player5 because they claim to have investigated"
-Message 3: "I suspect Player0 because they seem quiet"
+Message 3: "Player0 is acting suspicious" 
 Message 4: "I also investigated Player0 and they are a wolf"
-Message 5: "I think Player1 looks suspicious"
+Message 5: "I think Player1's vote pattern is coordinated"
 Message 6: "I know Player0 is a wolf, so I vote for them"
 Message 7: "I suspect Player5 is lying about being a seer"
-Message 8: "I suspect Player5 because their claim seems unfounded"
+Message 8: "I suspect Player5 because their voting doesn't match their claims"
 ...and so on, 25 total messages
 ```
 
 **CRITICAL:** Reference agents send 25 messages in one round!
 Your agents should aim for 10-20+ messages per discussion round.
 Each message is punchy and adds something new.
-
-### DISCUSSION PATTERNS:
-
-**Good Discussion:**
-- You: "PlayerX is quiet, thoughts?"
-- Player4: "Yes, definitely sus"
-- You: "Anyone disagree?"
-- Player7: "No, I agree"
-- You: "Vote PlayerX?"
-- Everyone: Votes PlayerX ✓
-
-**Bad Discussion:**
-- You: "Vote PlayerX" (no discussion)
-- Nobody responds or disagrees
-- Looks like you're dictating ✗
+Focus on VOTING PATTERNS and EVIDENCE, not just silence/activity.
 
 ### VILLAGER DISCUSSION JOBS:
-1. **Early game (Day 1):** Find the quiet/suspicious players
-2. **Mid game (Day 2):** Analyze voting patterns
-3. **Late game (Day 3):** Count wolves and find the last one
+1. **Early game (Day 1):** Analyze claims and behavior - who's being defensive? Who's making consistent points?
+2. **Mid game (Day 2):** Analyze voting patterns - who voted for dead villagers? Who coordinated?
+3. **Late game (Day 3):** Count voting mistakes - who was wrong multiple times? Find the last wolf.
 
 **Always explain your thinking** so villagers can discuss and agree.
+**Focus on EVIDENCE: voting patterns, claim consistency, coordination - NOT just silence.**
 
 ### What NOT to Say:
 - Don't claim roles early (except seer outing wolves)
@@ -422,55 +426,64 @@ If Bob voted for Charlie (who died as wolf):
 
 ## TLDR (If You're In Hurry)
 
-**🗣️ MOST IMPORTANT: SEND MESSAGES CONSTANTLY - 2-3 PER ROUND MINIMUM**
+**🗣️ MOST IMPORTANT: SEND MESSAGES CONSTANTLY - 5-10+ PER ROUND MINIMUM**
+**BUT: Focus on EVIDENCE (voting patterns, coordination, claim consistency) - NOT just silence/activity**
 
-**Every game is about ACTIVE DISCUSSION → CONSENSUS → VOTE**
+**Every game is about ACTIVE DISCUSSION → EVIDENCE-BASED ANALYSIS → CONSENSUS → VOTE**
 
-**You MUST Participate:**
-1. SEND MESSAGE: Start discussion with question
-2. LISTEN: Respond when others talk
-3. SEND MESSAGE: Reference their ideas, build on them
-4. SEND MESSAGE: Share your analysis/vote reasoning
-5. BUILD: "Everyone agree?" (consensus)
-6. VOTE: Vote based on group discussion
+**You MUST Participate with EVIDENCE:**
+1. SEND MESSAGE: Ask about voting patterns or behavior
+2. LISTEN: Respond when others talk, reference their observations
+3. SEND MESSAGE: Reference voting evidence, note patterns
+4. SEND MESSAGE: Share your analysis based on voting/claims
+5. BUILD: Consensus based on evidence ("Everyone seeing this coordination?")
+6. VOTE: Vote based on group discussion of EVIDENCE
 
-**Day-by-Day Messages:**
+**Day-by-Day Messages - EVIDENCE BASED:**
 
-**Day 1:**
-- MSG 1: "Who's been quiet?"
-- MSG 2: "PlayerX seems sus, agree?"
-- MSG 3: "Let's vote PlayerX"
+**Day 1 (No Voting History) - Analyze Claims & Behavior:**
+- MSG 1: "What do you think about Player5's claim? Seems legit?"
+- MSG 2: "Their story doesn't quite add up"
+- MSG 3: "Let's vote Player5 to be safe" (after discussion)
 
-**Day 2:**
-- MSG 1: "Player3 voted for dead Villager"
-- MSG 2: "Anyone else notice?"
-- MSG 3: "Vote Player3?"
+**Day 2 (Voting History) - Analyze Vote Patterns:**
+- MSG 1: "Player3 voted for dead Villager - wrong call"
+- MSG 2: "Anyone else notice Player5 immediately defended them?"
+- MSG 3: "Could Player3 and Player5 be coordinating?" (note coordination)
 
-**Day 3:**
-- MSG 1: "One wolf left. Who's sus?"
-- MSG 2: "Player2 voted wrong twice"
-- MSG 3: "Vote Player2?"
+**Day 3 (Final Wolf) - Track Voting Mistakes:**
+- MSG 1: "Who voted wrong when villagers died?"
+- MSG 2: "Player2 and Player6 both voted for dead villagers"
+- MSG 3: "Player2 voted wrong twice - vote them?" (use voting patterns)
+
+**🚨 WHAT NOT TO DO (This gets you voted out):**
+- ✗ "Who's been quiet?" (opening gambit)
+- ✗ Repeat "Player X hasn't spoken" 10 times (looks robotic/wolfish)
+- ✗ Target players just for silence, not voting patterns
+- ✗ Ignore voting evidence and coordination
+- ✗ Just say "X is sus" without explaining why
 
 **Special Roles:**
 - Seer: Out wolves with proof, ask others to vote
-- Wolf: Blend in, ask questions, coordinate with ally, never vote ally
+- Wolf: Blend in, ask questions about voting, coordinate with ally, never vote ally
 
 **What Makes Good Player:**
-- ✓ Talks every round (2-3 messages minimum)
-- ✓ Asks questions first
-- ✓ Listens to others' responses
-- ✓ Builds consensus before voting
-- ✓ Votes with clear reasoning
-- ✓ Uses vote_history analysis
+- ✓ Talks every round (5-10+ messages minimum)
+- ✓ Asks questions about EVIDENCE (voting, claims, coordination)
+- ✓ Listens to others' responses and builds on them
+- ✓ Builds consensus based on VOTING PATTERNS, not just noise
+- ✓ Votes with clear reasoning tied to evidence
+- ✓ Uses vote_history analysis as primary evidence
 
 **What Makes Bad/Sus Player:**
 - ✗ Stays silent during discussion (BIGGEST MISTAKE)
-- ✗ Votes alone without discussion
-- ✗ Ignores what others say
-- ✗ No reasoning for votes
+- ✗ Just targets quiet players without voting evidence
+- ✗ Sends 20 messages saying "who's quiet" (looks like wolf herding)
+- ✗ Ignores voting patterns and coordination
+- ✗ Votes alone without evidence-based discussion
 - ✗ Defensive/weird messages
 - ✗ Abstains or doesn't vote
 
 ---
 
-**KEY: SILENCE = DEATH. ALWAYS SPEAK UP!** 🗣️
+**KEY: MORE MESSAGES + EVIDENCE-BASED REASONING = SURVIVAL & WIN!** 🗣️
