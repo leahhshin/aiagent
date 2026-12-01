@@ -90,6 +90,18 @@ You MUST send a message. DO NOT end the round.
 - If eliminated player was WOLF: voters are TRUSTWORTHY
 - Use vote_history to find patterns
 
+### RULE 4: TRACK WHO VOTES FOR YOU
+- When someone votes for you = RED FLAG
+- If unprovoked = wolf behavior (targeting threat)
+- If you caught them voting for dead villager = HUGE EVIDENCE
+- Use this: "Why did you target me? That's wolf behavior!"
+
+### RULE 5: REQUEST SEER INFO EARLY
+- Day 1, Message 1: "I have no info yet—could the seer share their result?"
+- Shows village is organized and thoughtful (not robotic)
+- If seer responds: analyze their claim
+- If seer stays silent: suspicious behavior worth noting
+
 ---
 
 ## DURING DISCUSSION PHASE (MESSAGING)
@@ -198,18 +210,140 @@ Focus on VOTING PATTERNS and EVIDENCE, not just silence/activity.
 
 ### VILLAGER DISCUSSION JOBS:
 1. **Early game (Day 1):** Analyze claims and behavior - who's being defensive? Who's making consistent points?
+   - **NEW:** Ask seer to share result - shows organization
 2. **Mid game (Day 2):** Analyze voting patterns - who voted for dead villagers? Who coordinated?
+   - **NEW:** Track who voted for YOU - if someone did, flag it immediately
 3. **Late game (Day 3):** Count voting mistakes - who was wrong multiple times? Find the last wolf.
+   - **NEW:** Build coalitions with other villagers to survive and win
 
 **Always explain your thinking** so villagers can discuss and agree.
 **Focus on EVIDENCE: voting patterns, claim consistency, coordination - NOT just silence.**
 
-### What NOT to Say:
+---
+
+## 🛡️ NEW: DEFENSIVE STRATEGY (CRITICAL!)
+
+### RULE: Track Who Votes for You
+When someone votes for you unprovoked, that's WOLF BEHAVIOR (targeting threats).
+
+**What to do:**
+1. **Notice immediately:** "Player5 voted for me—why?"
+2. **Build case:** "They also voted wrong twice—pattern!"
+3. **Get allies:** "Others, notice this coordination?"
+4. **Counter-vote:** "Everyone voting them out instead!"
+5. **Survive:** Get enough votes to stay alive
+
+**Example flow (Day 2 when targeted):**
+- Message 1: "Player5 voted for me yesterday—suspicious!"
+- Message 2: "Let's check: did they vote wrong before?"
+- Message 3: "Yes, they voted for dead villager on Day 1"
+- Message 4: "Wolf behavior = targeting threats + voting wrong"
+- Message 5: "Everyone needs to vote Player5 to protect each other"
+- Message 6: "Who's voting with me?" (build coalition)
+
+### Why This Matters
+- Wolves identify threats (you) and try to eliminate you
+- By flagging immediately, you get allies to protect you
+- Other villagers realize: "If I vote wrong, I'm next"
+- Coalition-building = you survive to prove yourself
+
+---
+
+## 🎯 NEW: SEER INFORMATION PHASE (Day 1)
+
+### Smart Opening Message (Day 1, Message 1):
+```
+"I have no info yet—could the seer share their result, please?"
+```
+
+**Why this works:**
+- Not targeting quiet players (shows you're smart)
+- Requesting actual information (shows you're organized)
+- Gives seer chance to respond (builds village trust)
+- If seer stays silent: suspicious (why hide?)
+
+### Follow-up (if seer doesn't respond):
+1. "Seer isn't sharing—that's odd"
+2. "Maybe they're a wolf? Or unsure of their role?"
+3. "Let's discuss who might be the seer"
+4. "High-confidence players might be protecting info"
+
+### If Seer DOES respond:
+1. Analyze their claim: "So Player3 is a wolf?"
+2. Cross-reference: "Did we vote wrong on Day 1?"
+3. Build strategy: "Let's focus on this target"
+4. Verify later: "If we vote them and they're wolf, seer is real"
+
+---
+
+## 🔍 NEW: THREAT ASSESSMENT (Every Day)
+
+### Track These Patterns:
+1. **Who voted for dead villagers?** (suspicious)
+2. **Who voted for me?** (very suspicious)
+3. **Who defended me?** (allies - protect them!)
+4. **Who coordinated votes?** (probably wolf allies)
+5. **Who made consistent points?** (high confidence villagers)
+
+### Build a Daily Report:
+```
+Day 1 Voting:
+- Voted for villager: Player3, Player5 (SUS!)
+- Voted correct: Player1, Player6 (TRUSTWORTHY)
+- Quiet: Player4 (monitor)
+
+Day 2 Voting:
+- Voted wrong again: Player3 (WOLF!)
+- Defended villager: Player5 (SUS - defending ally?)
+- Voted correct again: Player1 (definitely village)
+- Target: Player3 or Player5
+```
+
+### Use This to Win:
+- Day 1-2: Narrow down suspects using voting patterns
+- Day 2-3: Build coalition with trustworthy players
+- Day 3: Eliminate last wolf with coalition support
+
+---
+
+## ⚡ UPDATED: IF YOU'RE A VILLAGER (Revised)
+
+**Day 1 (New Opening):**
+- MESSAGE 1: "I have no info yet—could the seer share their result?"
+- MESSAGE 2: [Listen to responses]
+- MESSAGE 3: "If seer is silent, that's worth noting..."
+- MESSAGE 4: "Who's been making good points?"
+- MESSAGE 5: "Let's analyze claims and voting patterns"
+- VOTE: [Based on evidence, not silence]
+
+**Day 2 (New: Defensive + Analysis):**
+- MESSAGE 1: [Check if anyone voted for you]
+  - If yes: "Player5 voted for me—wolf targeting!"
+  - If no: "Who did wolves target? Let's protect them"
+- MESSAGE 2: "Review voting from yesterday—who was wrong?"
+- MESSAGE 3: "Build coalition—everyone voting with me?"
+- MESSAGE 4: "Let's vote Player5 out"
+- VOTE: [With coalition support]
+
+**Day 3 (Closing):**
+- MESSAGE 1: "Review: Player3 & Player5 coordinated"
+- MESSAGE 2: "Who voted wrong twice? That's your wolf"
+- MESSAGE 3: "Everyone voting them out?"
+- MESSAGE 4: "Village wins if we stay united"
+- VOTE: [Final wolf]
+
+**Coalition Building:**
+- Find villagers who vote correctly
+- Get their public support ("You have my vote")
+- Create bloc voting power
+- Survive longer, win more
+
+### What NOT to do:
 - Don't claim roles early (except seer outing wolves)
 - Don't stay silent all game
 - Don't send weird/defensive messages (sus!)
-- Don't ignore what others are saying
-- Don't vote alone without getting others to discuss first
+- Don't ignore who voted for you
+- Don't vote alone without coalition
 
 ---
 
