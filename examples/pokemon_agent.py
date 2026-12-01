@@ -148,11 +148,25 @@ class PokemonAgent:
 
         # Get our roster from game state
         my_roster = state.raw.get("my_roster", {})
-        opponent_roster = state.raw.get("opponent_roster", {})
         
-        # Simple strategy: pick first 4 Pokemon, use first 2 as leads
+        # Extract species names from roster
         roster_items = list(my_roster.items()) if isinstance(my_roster, dict) else []
-        selected_species = [species for species, _ in roster_items[:4]]
+        
+        # Ensure we have exactly 4 Pokemon to bring
+        if len(roster_items) < 4:
+            # If we drafted fewer than 4, use what we have
+            selected_species = [species for species, _ in roster_items]
+        else:
+            selected_species = [species for species, _ in roster_items[:4]]
+        
+        # Pad if needed to ensure exactly 4
+        while len(selected_species) < 4:
+            if len(roster_items) > len(selected_species):
+                selected_species.append(roster_items[len(selected_species)][0])
+            else:
+                break
+        
+        # Use first 2 as leads
         leads = selected_species[:2] if len(selected_species) >= 2 else selected_species
 
         team_preview = {
@@ -161,7 +175,7 @@ class PokemonAgent:
             "leads": leads
         }
 
-        reasoning = f"Selected {len(selected_species)} Pokemon with {len(leads)} as leads"
+        reasoning = f"Selected {len(selected_species)} Pokemon: {', '.join(selected_species)} with leads {', '.join(leads)}"
         return WithReasoning(team_preview, reasoning)
 
     def _handle_battle_move(self, state: GameState, context: DecisionContext) -> Any:
