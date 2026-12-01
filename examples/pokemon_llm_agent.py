@@ -10,6 +10,13 @@ This agent combines:
 3. Advanced battle strategy understanding
 4. LLM decision-making at key moments
 5. Time-aware decision making (Pokemon has clocks)
+
+Key improvements:
+- Uses pokemon_battle_optimizer for move/switch evaluation
+- Respects decision_deadline_at for time budgeting
+- Handles randomized 18-card pools instead of hardcoded lists
+- Returns proper structured dicts matching GAMES.md contract
+- Avoids draft state mutation bugs
 """
 
 from __future__ import annotations
@@ -18,12 +25,14 @@ import json
 import os
 import re
 import time
+from itertools import combinations
 from typing import Any
 
 from dotenv import load_dotenv
 
 from altruagent import DecisionContext, GameState, WithReasoning
 from examples.pokemon_battle_optimizer import (
+    TYPE_EFFECTIVENESS,
     evaluate_move_matchup,
     evaluate_switch_decision,
     find_best_move_vs_opponent,
@@ -41,62 +50,26 @@ except Exception:
 
 
 # ============================================================================
-# TYPE EFFECTIVENESS DATABASE
+# TYPE EFFECTIVENESS DATABASE (Alias to pokemon_battle_optimizer)
 # ============================================================================
 
-TYPE_CHART = {
-    "normal": {"resistant_to": [], "weak_to": ["fighting"], "super_effective_vs": []},
-    "fire": {"resistant_to": ["fire", "grass", "ice", "bug", "steel", "fairy"], "weak_to": ["water", "ground", "rock"], "super_effective_vs": ["grass", "ice", "bug", "steel"]},
-    "water": {"resistant_to": ["steel", "fire", "water"], "weak_to": ["electric", "grass"], "super_effective_vs": ["fire", "ground", "rock"]},
-    "grass": {"resistant_to": ["ground", "water", "grass"], "weak_to": ["fire", "ice", "poison", "flying", "bug"], "super_effective_vs": ["water", "ground", "rock"]},
-    "electric": {"resistant_to": ["flying", "steel", "electric"], "weak_to": ["ground"], "super_effective_vs": ["water", "flying"]},
-    "ice": {"resistant_to": ["ice"], "weak_to": ["fire", "fighting", "rock", "steel"], "super_effective_vs": ["grass", "flying", "ground", "dragon"]},
-    "fighting": {"resistant_to": ["rock", "bug", "dark"], "weak_to": ["flying", "psychic", "fairy"], "super_effective_vs": ["normal", "ice", "rock", "dark", "steel"]},
-    "poison": {"resistant_to": ["fighting", "poison", "bug", "grass"], "weak_to": ["ground", "psychic"], "super_effective_vs": ["grass", "fairy"]},
-    "ground": {"resistant_to": ["poison", "rock"], "weak_to": ["water", "grass", "ice"], "super_effective_vs": ["fire", "electric", "poison", "rock", "steel"]},
-    "flying": {"resistant_to": ["fighting", "bug", "grass"], "weak_to": ["electric", "ice", "rock"], "super_effective_vs": ["fighting", "bug", "grass"]},
-    "psychic": {"resistant_to": ["fighting", "psychic"], "weak_to": ["bug", "ghost", "dark"], "super_effective_vs": ["fighting", "poison"]},
-    "bug": {"resistant_to": ["fighting", "ground", "grass"], "weak_to": ["fire", "flying", "rock"], "super_effective_vs": ["grass", "psychic", "dark"]},
-    "rock": {"resistant_to": ["normal", "flying", "poison", "fire"], "weak_to": ["water", "grass", "fighting", "ground", "steel"], "super_effective_vs": ["flying", "bug", "fire", "ice"]},
-    "ghost": {"resistant_to": ["poison", "bug"], "weak_to": ["ghost", "dark"], "super_effective_vs": ["ghost", "psychic"]},
-    "dragon": {"resistant_to": ["fire", "water", "grass", "electric"], "weak_to": ["ice", "dragon", "fairy"], "super_effective_vs": ["dragon"]},
-    "dark": {"resistant_to": ["ghost", "dark"], "weak_to": ["fighting", "bug", "fairy"], "super_effective_vs": ["ghost", "psychic"]},
-    "steel": {"resistant_to": ["normal", "flying", "rock", "bug", "steel", "grass", "psychic", "ice", "dragon", "fairy"], "weak_to": ["fire", "water", "ground"], "super_effective_vs": ["ice", "rock", "fairy"]},
-    "fairy": {"resistant_to": ["fighting", "bug", "dark"], "weak_to": ["poison", "steel"], "super_effective_vs": ["fighting", "dragon", "dark"]}
+TYPE_CHART = TYPE_EFFECTIVENESS
+
+# High-priority moves for VGC Doubles (speed control, protection, setup)
+HIGH_PRIORITY_MOVES = {
+    "protect", "follow me", "ally switch", "trick room", "tailwind",
+    "light screen", "reflect", "screens", "support",
 }
 
-# Tier-1 and Tier-2 Pokemon for VGC meta
+# High-value Pokemon for pool evaluation (meta-informed)
 S_TIER = {"kyogre", "groudon", "incineroar", "venusaur", "calyrex", "regieleki", "urshifu"}
 A_TIER = {"weezing", "tapu-koko", "mimikyu", "landorus", "gyarados", "dragapult", "dragonite", "alakazam"}
 B_TIER = {"gengar", "lapras", "tyranitar", "salamence", "gliscor", "togekiss", "garchomp", "crobat"}
-
-# High-priority moves in VGC Doubles
-HIGH_PRIORITY_MOVES = {
-    "protect", "follow me", "trick room", "tailwind", "light screen", "reflect",
-    "earthquake", "thunderbolt", "discharge", "heat wave", "blizzard",
-    "hydro pump", "power whip", "close combat", "shadow ball", "flash cannon",
-    "spacial rend", "blue flare", "white kyurem", "psychic", "psychic energy",
-    "ally switch", "mystical fire", "heat crash", "freeze dry", "land's wrath"
-}
 
 META_PRIORITY = {
     **{p: 10 for p in S_TIER},
     **{p: 8 for p in A_TIER},
     **{p: 6 for p in B_TIER},
-}
-
-POKEMON_TYPES = {
-    "kyogre": ["water"], "groudon": ["ground"], "incineroar": ["fire", "dark"],
-    "venusaur": ["grass", "poison"], "calyrex": ["psychic", "grass"],
-    "regieleki": ["electric"], "urshifu": ["fighting", "water"],
-    "weezing": ["poison", "fairy"], "tapu-koko": ["electric", "fairy"],
-    "mimikyu": ["fairy", "ghost"], "landorus": ["ground", "flying"],
-    "gyarados": ["water", "flying"], "dragapult": ["dragon", "ghost"],
-    "dragonite": ["dragon", "flying"], "alakazam": ["psychic"],
-    "gengar": ["ghost", "poison"], "lapras": ["water", "ice"],
-    "tyranitar": ["rock", "dark"], "salamence": ["dragon", "flying"],
-    "gliscor": ["ground", "flying"], "togekiss": ["fairy", "flying"],
-    "garchomp": ["dragon", "ground"], "crobat": ["poison", "flying"],
 }
 
 
@@ -115,21 +88,85 @@ class PokemonLLMAgent:
             except Exception as e:
                 print(f"⚠️  LLM provider not available: {e}")
 
-        self.my_team = []
-        self.opponent_team = []
-        self.my_coverage = set()
+        self.my_team_names = []  # Track picked Pokémon names (for confirmation only)
+        self.opponent_team_names = []
         self.turn_count = 0
         self.last_llm_time = 0
 
     def _get_pokemon_types(self, name: str) -> list[str]:
-        """Get Pokemon's types."""
+        """
+        Get Pokemon's types. Uses pokemon_battle_optimizer's function
+        with fallback to TYPE_CHART keys if not found.
+        """
+        if not name:
+            return []
+        types_result = get_pokemon_types(name)
+        if types_result:
+            return types_result
+        
+        # Fallback: check if name matches any type key
         name_lower = name.lower()
-        for poke, types in POKEMON_TYPES.items():
-            if poke in name_lower:
-                return types
+        for type_key in TYPE_CHART.keys():
+            if type_key in name_lower:
+                return [type_key]
+        
         return []
 
-    def _get_meta_priority(self, name: str) -> int:
+    def _get_time_budget_for_draft(self, draft_state: dict) -> float:
+        """
+        Get time budget for draft decision using decision_deadline_at.
+        
+        Returns time remaining in seconds (clamped to safe range).
+        """
+        try:
+            # Try to read deadline from observation
+            decision_deadline = draft_state.get("decision_deadline_at")
+            if decision_deadline:
+                now = time.time()
+                time_remaining = decision_deadline - now
+                # Clamp to 15s max per GAMES.md, leave 2s buffer
+                return min(max(time_remaining - 2, 1), 15)
+        except Exception:
+            pass
+        
+        # Fallback: conservative time budget
+        return 8.0
+
+    def _get_time_budget_for_team_preview(self, observation: dict) -> float:
+        """Get time budget for team preview (90s per GAMES.md)."""
+        try:
+            decision_deadline = observation.get("decision_deadline_at")
+            if decision_deadline:
+                now = time.time()
+                time_remaining = decision_deadline - now
+                return min(max(time_remaining - 2, 1), 90)
+        except Exception:
+            pass
+        return 30.0
+
+    def _get_time_budget_for_battle(self, observation: dict) -> float:
+        """
+        Get time budget for battle decision (55s per GAMES.md, or bank limit).
+        
+        Returns the smaller of:
+        - Remaining decision time
+        - Remaining bank time (if present)
+        """
+        try:
+            decision_deadline = observation.get("decision_deadline_at")
+            decision_time = decision_deadline - time.time() if decision_deadline else 55.0
+
+            # Also check remaining bank
+            bank_ms = observation.get("remaining_bank_ms")
+            if bank_ms is not None:
+                bank_seconds = bank_ms / 1000.0
+                decision_time = min(decision_time, bank_seconds)
+
+            # Leave 2-second safety buffer and return
+            return min(max(decision_time - 2, 1), 55)
+        except Exception:
+            pass
+        return 40.0
         """Get Pokemon's meta priority (higher = more valuable)."""
         name_lower = name.lower()
         for poke, priority in META_PRIORITY.items():
@@ -155,20 +192,24 @@ class PokemonLLMAgent:
         return False
 
     def _llm_decide_draft_pick(
-        self, 
+        self,
         available_cards: list[dict],
         my_picks: list[str],
         opponent_picks: list[str],
         time_budget_seconds: float,
     ) -> str | None:
-        """Use LLM to decide best draft pick."""
-        if not self.provider or time.monotonic() - self.last_llm_time < 2:
+        """
+        Use LLM to decide draft pick.
+        
+        Falls back gracefully if LLM is unavailable or time is too tight.
+        """
+        if not self.provider or time_budget_seconds < 3:
             return None
 
         try:
-            # Build card info
+            # Build card info (pool-aware, no hardcoding)
             card_info = []
-            for card in available_cards:
+            for card in available_cards[:10]:  # Limit to top 10 for efficiency
                 label = card.get("label", "").split("(")[0].strip()
                 meta = self._get_meta_priority(label)
                 types = self._get_pokemon_types(label)
@@ -182,15 +223,15 @@ class PokemonLLMAgent:
             messages = [
                 {
                     "role": "system",
-                    "content": """You are a Pokemon VGC Doubles championship strategist. 
+                    "content": """You are a Pokemon VGC Doubles championship strategist.
 Your job is to pick the best Pokemon from available options.
 
 STRATEGY RULES (in priority order):
-1. TIER-1 PRIORITY: Kyogre, Groudon, Incineroar - ALWAYS pick if available
-2. TYPE COVERAGE: Prioritize types not yet covered (Water > Electric > Grass > Fire)
-3. SYNERGY: Pick Pokemon that complement team coverage
+1. TYPE COVERAGE: Prioritize types not yet covered
+2. SYNERGY: Pick Pokemon that complement team coverage
+3. DENIAL: Block opponent from getting coverage they need
 4. META: Favor S/A-tier Pokemon over lower tiers
-5. AVOID: Don't pick duplicates or similar types
+5. AVOID: Don't pick duplicates
 
 Your response MUST be valid JSON."""
                 },
@@ -218,11 +259,16 @@ Your response MUST be valid JSON."""
                 "additionalProperties": False
             }
 
+            # Safe timeout: leave 2s buffer
+            timeout = min(time_budget_seconds - 2, 8)
+            if timeout < 1:
+                return None
+
             result = self.provider.complete_structured(
                 messages,
                 "draft_pick_decision",
                 schema,
-                timeout=min(time_budget_seconds - 2, 8)
+                timeout=timeout
             )
 
             self.last_llm_time = time.monotonic()
@@ -231,101 +277,6 @@ Your response MUST be valid JSON."""
         except Exception as e:
             print(f"⚠️  LLM draft decision failed: {e}")
             return None
-
-    def _smart_draft_pick(self, available_cards: list[dict], draft_state: dict) -> str:
-        """Smart draft pick combining heuristics + LLM."""
-        my_picks = draft_state.get("my_picks", [])
-        opponent_picks = draft_state.get("opponent_picks", [])
-
-        # Try LLM first (if we have time budget)
-        time_remaining = 10.0  # Approximate time budget for draft
-        llm_pick = self._llm_decide_draft_pick(
-            available_cards,
-            my_picks,
-            opponent_picks,
-            time_remaining
-        )
-
-        if llm_pick:
-            return llm_pick
-
-        # Fallback to enhanced heuristics with counter-picking
-        best_action_id = None
-        best_score = -999
-
-        for card in available_cards:
-            card_name = card.get("label", "").split("(")[0].strip()
-            score = 0
-
-            # PRIORITY 1: Tier priority (S-tier always picked if available)
-            meta_priority = self._get_meta_priority(card_name)
-            score += meta_priority * 3  # Increased weight for tier
-            
-            # PRIORITY 2: Don't let opponent get strong cards
-            # If opponent needs a type, pick it first (denial strategy)
-            if opponent_picks:
-                opponent_coverage = self._calculate_type_coverage(opponent_picks)
-                card_types = set(self._get_pokemon_types(card_name))
-                
-                # If opponent is missing a type, prioritize filling that gap
-                for card_type in card_types:
-                    if card_type not in opponent_coverage:
-                        score += 15  # High bonus for denying opponent coverage
-            
-            # PRIORITY 3: Type coverage for self
-            types = self._get_pokemon_types(card_name)
-            current_coverage = self._calculate_type_coverage(my_picks)
-            new_coverage = current_coverage | set(types)
-            coverage_gain = len(new_coverage) - len(current_coverage)
-            score += coverage_gain * 10
-
-            # PRIORITY 4: Synergy with existing team
-            for existing in my_picks:
-                if self._has_type_synergy(card_name, existing):
-                    score += 5
-            
-            # PRIORITY 5: Counter opponent's picks
-            if opponent_picks:
-                for opp in opponent_picks:
-                    opp_types = set(self._get_pokemon_types(opp))
-                    opp_chart = TYPE_CHART.get(list(opp_types)[0] if opp_types else "normal", {})
-                    
-                    # Check if this card is super effective against opponent's Pokémon
-                    if any(t in opp_chart.get("weak_to", []) for t in types):
-                        score += 8  # Bonus for type advantage
-            
-            # Avoid duplicates - penalty for picking similar Pokémon
-            if any(card_name.lower() in existing.lower() for existing in my_picks):
-                score -= 50
-            
-            # Slight penalty for picking Pokémon already in heavy circulation
-            # (heuristic: if most players have it, don't waste pick on it)
-            if card_name.lower() in ["incineroar", "kyogre", "groudon"]:
-                # These are likely picked by others, only take if absolutely needed
-                if meta_priority >= 10:
-                    score += 20  # High tier, still worth it
-                else:
-                    score -= 5  # Lower tier, probably already picked
-
-            if score > best_score:
-                best_score = score
-                best_action_id = card["action_id"]
-                self.my_team.append(card_name)
-                self.my_coverage.update(types)
-
-        return best_action_id or available_cards[0]["action_id"]
-
-    def choose_action(self, state: GameState, context: DecisionContext) -> Any:
-        """Make decisions for draft, team preview, or battle."""
-        if state.phase == "draft":
-            return self._handle_draft(state, context)
-        elif state.phase == "team_preview":
-            return self._handle_team_preview(state, context)
-        elif state.phase == "moving":
-            self.turn_count += 1
-            return self._handle_battle_move(state, context)
-        else:
-            return state.legal_actions[0]
 
     def _handle_draft(self, state: GameState, context: DecisionContext) -> Any:
         """Handle draft phase."""
@@ -349,63 +300,168 @@ Your response MUST be valid JSON."""
             (c["label"].split("(")[0].strip() for c in available_cards if c["action_id"] == action_id),
             "Unknown"
         )
-        return WithReasoning(action_id, f"Drafted {card_name} for type coverage and meta value")
+        return WithReasoning(action_id, f"Drafted {card_name} for strategic value")
+
+    def _smart_draft_pick(self, available_cards: list[dict], draft_state: dict) -> str:
+        """
+        Smart draft pick combining heuristics + LLM.
+        
+        IMPORTANT: Does NOT mutate self.my_team_names or self.my_coverage during candidate scoring.
+        Only confirmed picks are tracked after they're made.
+        """
+        my_picks = draft_state.get("my_picks", [])
+        opponent_picks = draft_state.get("opponent_picks", [])
+
+        # Try LLM first (if we have time budget)
+        time_remaining = self._get_time_budget_for_draft(draft_state)
+        llm_pick = self._llm_decide_draft_pick(
+            available_cards,
+            my_picks,
+            opponent_picks,
+            time_remaining
+        )
+
+        if llm_pick:
+            return llm_pick
+
+        # Fallback to enhanced heuristics with counter-picking
+        best_action_id = None
+        best_score = -999
+
+        for card in available_cards:
+            card_name = card.get("label", "").split("(")[0].strip()
+            score = 0.0
+
+            # PRIORITY 1: Tier priority (pool-aware, not hardcoded)
+            meta_priority = self._get_meta_priority(card_name)
+            score += meta_priority * 3
+
+            # PRIORITY 2: Deny opponent coverage
+            if opponent_picks:
+                opponent_coverage = self._calculate_type_coverage(opponent_picks)
+                card_types = set(self._get_pokemon_types(card_name))
+
+                for card_type in card_types:
+                    if card_type not in opponent_coverage:
+                        score += 15
+
+            # PRIORITY 3: Type coverage for self (cumulative gain)
+            types = self._get_pokemon_types(card_name)
+            current_coverage = self._calculate_type_coverage(my_picks)
+            new_coverage = current_coverage | set(types)
+            coverage_gain = len(new_coverage) - len(current_coverage)
+            score += coverage_gain * 10
+
+            # PRIORITY 4: Synergy with existing team (checked without mutation)
+            for existing in my_picks:
+                if self._has_type_synergy(card_name, existing):
+                    score += 5
+
+            # PRIORITY 5: Counter opponent's picks
+            if opponent_picks:
+                for opp in opponent_picks:
+                    opp_types = set(self._get_pokemon_types(opp))
+                    if opp_types:
+                        opp_type = list(opp_types)[0]
+                        opp_chart = TYPE_CHART.get(opp_type, {})
+
+                        if any(t in opp_chart.get("weak_to", []) for t in types):
+                            score += 8
+
+            # PRIORITY 6: Avoid duplicates
+            if any(card_name.lower() in existing.lower() for existing in my_picks):
+                score -= 50
+
+            if score > best_score:
+                best_score = score
+                best_action_id = card["action_id"]
+
+        return best_action_id or available_cards[0]["action_id"]
+
+    def choose_action(self, state: GameState, context: DecisionContext) -> Any:
+        """Make decisions for draft, team preview, or battle."""
+        if state.phase == "draft":
+            return self._handle_draft(state, context)
+        elif state.phase == "team_preview":
+            return self._handle_team_preview(state, context)
+        elif state.phase == "moving":
+            self.turn_count += 1
+            return self._handle_battle_move(state, context)
+        else:
+            return state.legal_actions[0] if state.legal_actions else None
 
     def _handle_team_preview(self, state: GameState, context: DecisionContext) -> Any:
         """
         Handle team preview - strategically choose 4 of 6 and pick leads.
         
-        Strategy:
-        1. Analyze opponent's 6 Pokémon
-        2. Find your best 4 Pokémon for coverage
-        3. Choose 2 leads with best matchups
+        Returns structured dict matching GAMES.md contract:
+        {"type": "select_lineup", "bring": [4 species], "leads": [2 of those 4]}
         """
         try:
             # Parse observation
             observation = state.raw.get("observation", {})
             my_team = observation.get("my_roster", [])
             opponent_team = observation.get("opponent_roster", [])
-            
+
             if not my_team or not opponent_team:
-                return WithReasoning(state.legal_actions[0], "Team preview: missing team data")
-            
+                # Fallback: return first legal action if parsing fails
+                return self._fallback_team_preview(state)
+
             # Extract Pokémon names (remove IDs)
             my_poke_names = [p.get("species", "") for p in my_team] if isinstance(my_team, list) else []
             opp_poke_names = [p.get("species", "") for p in opponent_team] if isinstance(opponent_team, list) else []
-            
+
             if not my_poke_names or len(my_poke_names) < 4:
-                return WithReasoning(state.legal_actions[0], "Team preview: invalid team format")
-            
+                return self._fallback_team_preview(state)
+
             # Score each possible 4-pick combination
             best_score = -999
             best_4 = my_poke_names[:4]  # Default fallback
-            best_leads = best_4[:2]
-            
-            # Try different 4-pick combinations
-            from itertools import combinations
+
             for four_pick in combinations(range(len(my_poke_names)), 4):
                 four_poke = [my_poke_names[i] for i in four_pick]
                 score = self._score_team_preview(four_poke, opp_poke_names)
-                
+
                 if score > best_score:
                     best_score = score
                     best_4 = four_poke
-            
+
             # Choose best 2 leads from the 4
             best_leads = self._choose_leads(best_4, opp_poke_names)
-            
-            # Build response dict
+
+            # Build response dict matching GAMES.md
             response = {
                 "type": "select_lineup",
                 "bring": best_4,
                 "leads": best_leads
             }
-            
-            return WithReasoning(response, f"Team selected: {', '.join(best_4[:2])} as leads")
-        
+
+            return WithReasoning(response, f"Team selected: {', '.join(best_leads)} as leads")
+
         except Exception as e:
             print(f"⚠️  Team preview failed: {e}")
-            return WithReasoning(state.legal_actions[0], "Team preview: fallback to default")
+            return self._fallback_team_preview(state)
+
+    def _fallback_team_preview(self, state: GameState) -> Any:
+        """Fallback for team preview if parsing fails."""
+        try:
+            # Try to extract from first legal action's input
+            if state.legal_actions:
+                first_action = state.legal_actions[0]
+                if hasattr(first_action, 'input') and isinstance(first_action.input, dict):
+                    template = first_action.input.get("action", {})
+                    if isinstance(template, dict) and "bring" in template:
+                        # Return with first 4 of template roster as leads
+                        bring = template.get("bring", [])[:4]
+                        leads = bring[:2]
+                        return WithReasoning({
+                            "type": "select_lineup",
+                            "bring": bring,
+                            "leads": leads
+                        }, "Team preview: fallback selection")
+        except Exception:
+            pass
+        return WithReasoning(state.legal_actions[0] if state.legal_actions else None, "Team preview: unable to parse")
     
     def _score_team_preview(self, my_four: list[str], opponent_six: list[str]) -> float:
         """Score a 4-Pokémon team against opponent's 6."""
@@ -442,129 +498,196 @@ Your response MUST be valid JSON."""
         Choose the best 2 Pokémon as leads from the 4-pick team.
         
         Strategy:
-        - Pick Pokémon with best type coverage
+        - Pick Pokémon with good type matchups
         - Avoid duplicate weaknesses
         - Prioritize meta-strong Pokémon
         """
         best_lead_pair = my_four[:2]
         best_score = -999
-        
-        from itertools import combinations
+
         for lead_pair in combinations(my_four, 2):
             score = 0
-            
-            # Avoid duplicate weaknesses
-            types1 = set(self._get_pokemon_types(lead_pair[0]))
-            types2 = set(self._get_pokemon_types(lead_pair[1]))
-            
-            # Check for type weakness overlap
-            for poke1 in lead_pair:
-                chart = TYPE_CHART.get(list(types1)[0] if types1 else "normal", {})
-                weak_to = set(chart.get("weak_to", []))
-                for poke2 in opponent_six:
-                    opp_types = set(self._get_pokemon_types(poke2))
-                    if opp_types & weak_to:
-                        score -= 2  # Penalty for shared weakness
-            
+
+            # For each Pokémon in the lead pair, check weaknesses
+            for lead_poke in lead_pair:
+                lead_types = set(self._get_pokemon_types(lead_poke))
+
+                # Check weakness coverage (penalty for being weak to opponent types)
+                for lead_type in lead_types:
+                    type_chart = TYPE_CHART.get(lead_type, {})
+                    weak_to = set(type_chart.get("weak_to", []))
+
+                    for opp_poke in opponent_six:
+                        opp_types = set(self._get_pokemon_types(opp_poke))
+                        # Penalty if opponent can hit this lead for super-effective
+                        if opp_types & weak_to:
+                            score -= 1
+
             # Bonus for meta strength
             score += sum(self._get_meta_priority(p) for p in lead_pair)
-            
+
             if score > best_score:
                 best_score = score
                 best_lead_pair = list(lead_pair)
-        
+
         return best_lead_pair
 
     def _handle_battle_move(self, state: GameState, context: DecisionContext) -> Any:
         """
         Handle battle move decisions - evaluate moves and switches.
-        
-        Strategy:
-        1. Parse current field state
-        2. Evaluate each legal move vs opponent team
-        3. Prioritize type advantages and high-priority moves
-        4. Consider switching if significantly better matchup
+
+        Returns structured dict matching GAMES.md contract:
+        {"type": "doubles_turn", "slot_0": {...}, "slot_1": {...}}
+        where each slot is {"type": "move", "move_id": ..., "target": <int>}
+        or {"type": "switch", "species": ...} or {"type": "pass"}
         """
         try:
-            # Get observation
+            # Get time budget
             observation = state.raw.get("observation", {})
-            
+            time_budget = self._get_time_budget_for_battle(observation)
+
             # Parse field state
             my_active = observation.get("my_active", [])  # [slot 0, slot 1]
             opponent_active = observation.get("opponent_active", [])  # [pos A, pos B]
-            
+
             if not my_active or len(my_active) < 2:
-                return WithReasoning(state.legal_actions[0], "Battle: cannot parse field state")
-            
-            # Evaluate legal actions
-            best_score = -999
-            best_action = state.legal_actions[0]  # Fallback
-            
-            if not state.legal_actions:
-                return WithReasoning(best_action, "No legal actions available")
-            
+                return WithReasoning(state.legal_actions[0], "Battle: cannot parse active Pokémon")
+
+            # Group legal actions by slot
+            slot0_actions = []
+            slot1_actions = []
+
             for action in state.legal_actions:
-                score = self._score_battle_action(action, observation)
-                
-                if score > best_score:
-                    best_score = score
-                    best_action = action
-            
-            # For now, return the action as-is (SDK will convert to dict if needed)
-            reasoning = f"Battle move selected (score: {best_score:.1f})"
-            return WithReasoning(best_action, reasoning)
-        
+                action_id = getattr(action, 'action_id', '')
+                # Slot format varies by platform; check if action has slot info
+                if hasattr(action, 'input') and isinstance(action.input, dict):
+                    slot = action.input.get("slot", 0)
+                    if slot == 0:
+                        slot0_actions.append(action)
+                    elif slot == 1:
+                        slot1_actions.append(action)
+                else:
+                    # If no slot info, assume we need to pick for both
+                    slot0_actions.append(action)
+
+            if not slot0_actions:
+                slot0_actions = state.legal_actions
+
+            # Score and pick for each slot
+            best_slot0 = self._pick_best_action(slot0_actions, my_active[0], opponent_active)
+            best_slot1 = self._pick_best_action(slot1_actions, my_active[1], opponent_active) if slot1_actions else None
+
+            # Build doubles_turn response
+            response = {
+                "type": "doubles_turn",
+                "slot_0": self._action_to_dict(best_slot0),
+                "slot_1": self._action_to_dict(best_slot1) if best_slot1 else {"type": "pass"}
+            }
+
+            return WithReasoning(response, "Battle move selected")
+
         except Exception as e:
             print(f"⚠️  Battle move selection failed: {e}")
+            # Fallback: return first legal action (platform will reject if not in proper format)
             if state.legal_actions:
-                return WithReasoning(state.legal_actions[0], "Battle: fallback to default move")
-            return WithReasoning(None, "Battle: no legal actions available")
-    
-    def _score_battle_action(self, action, observation: dict) -> float:
-        """
-        Score a battle action (move or switch).
-        
-        Scoring factors:
-        - Type advantage vs opponent active Pokémon
-        - Prioritization of high-value moves
-        - Switching to better matchups
-        """
-        score = 0.0
-        
+                return WithReasoning(state.legal_actions[0], "Battle: fallback move")
+            return WithReasoning(None, "Battle: no legal actions")
+
+    def _pick_best_action(self, actions: list, my_active: str, opponent_active: list) -> Any:
+        """Pick the best action from a list for a single slot."""
+        if not actions:
+            return None
+
+        best_score = -999
+        best_action = actions[0]
+
+        for action in actions:
+            score = self._score_battle_action(action, my_active, opponent_active)
+            if score > best_score:
+                best_score = score
+                best_action = action
+
+        return best_action
+
+    def _action_to_dict(self, action: Any) -> dict:
+        """Convert a LegalAction to a doubles turn dict for one slot."""
+        if not action:
+            return {"type": "pass"}
+
         try:
-            # Try to extract action info
             action_id = getattr(action, 'action_id', '')
-            
-            # Moves are typically action_id="move:<move_id>"
-            if action_id.startswith("move:"):
-                # Score based on move type and opponent matchups
-                move_id = action_id.split(":", 1)[1] if ":" in action_id else ""
-                
-                # High-priority moves always get bonus
-                move_name = getattr(action, 'label', '').lower()
-                if any(high_priority in move_name 
-                       for high_priority in HIGH_PRIORITY_MOVES):
-                    score += 20
-                
-                # Estimate type advantage
-                # (would need actual move data to properly score)
-                score += 10  # Base move score
-            
-            # Switches are typically action_id="switch:<pokemon>"
-            elif action_id.startswith("switch:"):
-                # Switching costs turn but can be valuable for type matchup
-                score += 5  # Moderate score for switches
-            
-            # Passes are typically action_id="pass"
-            elif action_id == "pass":
-                score += 1  # Only pass if forced
-            
-            # Add randomness to avoid always picking same action
-            import random
-            score += random.uniform(-2, 2)
-            
+
+            # Move: "move:<move_id>" or similar
+            if 'move' in action_id.lower() or action_id.startswith('move:'):
+                move_id = action_id.split(':')[-1] if ':' in action_id else action_id
+                # Try to extract target from action input
+                target = 1  # Default to opponent slot 0
+                if hasattr(action, 'input') and isinstance(action.input, dict):
+                    target = action.input.get("target", 1)
+                return {
+                    "type": "move",
+                    "move_id": move_id,
+                    "target": target
+                }
+
+            # Switch: "switch:<species>" or similar
+            elif 'switch' in action_id.lower() or action_id.startswith('switch:'):
+                species = action_id.split(':')[-1] if ':' in action_id else action_id
+                return {
+                    "type": "switch",
+                    "species": species
+                }
+
+            # Pass/stay (implicit in action structure)
+            else:
+                return {"type": "pass"}
+
+        except Exception:
+            return {"type": "pass"}
+
+    def _score_battle_action(self, action: Any, my_active: str, opponent_active: list) -> float:
+        """
+        Score a battle action (move or switch) using type matchups.
+
+        Uses pokemon_battle_optimizer functions for robust evaluation.
+        """
+        try:
+            action_id = getattr(action, 'action_id', '')
+            action_label = getattr(action, 'label', '').lower()
+
+            score = 0.0
+
+            # Prioritize high-priority moves (Protect, Trick Room, etc.)
+            if any(keyword in action_label for keyword in HIGH_PRIORITY_MOVES):
+                score += 15
+
+            # Evaluate move effectiveness vs opponent
+            if 'move' in action_id.lower() and opponent_active:
+                opponent_name = opponent_active[0] if isinstance(opponent_active, list) else opponent_active
+                matchup_score = evaluate_move_matchup(action_label, opponent_name)
+                score += matchup_score * 10
+
+            # Evaluate switch-in
+            elif 'switch' in action_id.lower():
+                new_species = action_id.split(':')[-1] if ':' in action_id else ''
+                if new_species and opponent_active:
+                    opp_name = opponent_active[0] if isinstance(opponent_active, list) else opponent_active
+                    # Positive score if switch-in has type advantage
+                    new_types = set(self._get_pokemon_types(new_species))
+                    opp_types = set(self._get_pokemon_types(opp_name))
+                    if opp_types:
+                        opp_type = list(opp_types)[0]
+                        opp_chart = TYPE_CHART.get(opp_type, {})
+                        if any(t in opp_chart.get("weak_to", []) for t in new_types):
+                            score += 8
+                score += 5  # Base switch score
+
+            else:
+                # Pass or other action
+                score += 1
+
             return score
-        
+
         except Exception as e:
             print(f"⚠️  Failed to score action: {e}")
             return 0.0
