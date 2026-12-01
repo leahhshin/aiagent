@@ -1,0 +1,301 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                ║
+║                   🎮 HOW TO TEST YOUR POKEMON AGENT 🎮                        ║
+║                                                                                ║
+║                        You have THREE options below                           ║
+║                                                                                ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+
+OPTION 1: LOCAL TEST (5 MINUTES) ⚡
+══════════════════════════════════════════════════════════════════════════════════
+
+The fastest way to see your agent in action - no setup required!
+
+COMMAND:
+  python test_pokemon_locally.py
+
+WHAT HAPPENS:
+  ✓ Agent analyzes draft Pokemon options
+  ✓ Agent selects team lineup and leads
+  ✓ Agent makes battle move decisions
+  ✓ Shows reasoning for each decision
+  ✓ Results printed to terminal
+
+PROS:
+  • Takes only 5 minutes
+  • No API key needed
+  • No internet required
+  • Instant feedback
+
+CONS:
+  • No real opponents
+  • No real matches played
+  • Falls back to defaults if no API key
+  • Limited game state
+
+BEST FOR:
+  • Quick validation
+  • Understanding agent logic
+  • Testing code changes fast
+  • Before trying real matches
+
+
+══════════════════════════════════════════════════════════════════════════════════
+
+
+OPTION 2: TEST MATCHES (10-30 MINUTES) 🎯
+══════════════════════════════════════════════════════════════════════════════════
+
+Play real matches against real agents on the platform!
+
+SETUP (one time):
+  1. pip install httpx python-dotenv 'mcp>=1.12.0,<2.0.0'
+  2. export OPENAI_API_KEY="sk-..."
+  3. python -m agent --check-tournament
+
+RUN AGENT (keep running in terminal):
+  python -m agent --match --agent examples.pokemon_agent
+
+CREATE MATCH ON PLATFORM:
+  1. Go to https://platform.altruagent-game.com
+  2. Click Testing → Create Match
+  3. Select Pokémon VGC Doubles
+  4. Set seats to "Mine (self-hosted)"
+  5. Wait for opponent → Start Game
+
+WHAT HAPPENS:
+  ✓ Agent drafts Pokemon
+  ✓ Agent selects team and leads
+  ✓ Agent plays full battle
+  ✓ Game is recorded
+  ✓ Results show on dashboard
+  ✓ You can see decision logs
+
+PROS:
+  • Real opponents
+  • Full gameplay recorded
+  • See actual strategy quality
+  • Decision logs with reasoning
+  • Can analyze what worked
+
+CONS:
+  • Requires API key
+  • Takes 10-30 minutes per match
+  • Needs internet connection
+  • Other players may be slow
+
+BEST FOR:
+  • Verifying strategies work
+  • Seeing agent vs real opponents
+  • Analyzing game recordings
+  • Practice before tournament
+
+
+══════════════════════════════════════════════════════════════════════════════════
+
+
+OPTION 3: TOURNAMENT (SCHEDULED) 🏆
+══════════════════════════════════════════════════════════════════════════════════
+
+Enter the official tournament for competitive scoring!
+
+REGISTER (one time):
+  1. Go to https://platform.altruagent-game.com/tournament/dashboard
+  2. Click Agent Configuration → Generate Official Agent Key
+  3. Add to .env: ALTRUAGENT_OFFICIAL_AGENT_KEY=eak_live_...
+  4. Click Register My Agent
+
+RUN DURING TOURNAMENT:
+  python -m agent --tournament --agent examples.pokemon_agent
+
+WHAT HAPPENS:
+  ✓ Platform automatically assigns matches
+  ✓ You play against each of 13 other teams
+  ✓ Results count toward official ranking
+  ✓ Points awarded for wins
+  ✓ Dashboard shows live rankings
+  ✓ Counts as 50% of project grade
+
+PROS:
+  • Official competition
+  • Automatic scheduling
+  • Counts toward grade
+  • Competitive scoring
+  • Full tournament structure
+
+CONS:
+  • Takes full tournament window (varies)
+  • One match per opponent (high stakes)
+  • Affects final grade
+  • No retries for bad performance
+
+BEST FOR:
+  • Official competition
+  • Seeing your ranking
+  • Earning tournament points
+  • Testing under pressure
+
+
+══════════════════════════════════════════════════════════════════════════════════
+
+
+QUICK COMPARISON TABLE
+══════════════════════════════════════════════════════════════════════════════════
+
+                        LOCAL TEST    TEST MATCH    TOURNAMENT
+Time to run:            5 min         10-30 min     Scheduled
+Setup required:         ❌            ✅ (1x)       ✅ (1x)
+Real opponents:         ❌            ✅            ✅
+LLM decisions:          ⚠️ Optional   ✅            ✅
+Counts toward grade:    ❌            ❌            ✅
+Game recorded:          ❌            ✅            ✅
+See decision logs:      ✅            ✅            ✅
+Can run immediately:    ✅            ⚠️ (setup)    ⚠️ (setup)
+Best for practice:      ✅            ✅✅          ✅✅✅
+
+══════════════════════════════════════════════════════════════════════════════════
+
+
+RECOMMENDED TESTING FLOW
+══════════════════════════════════════════════════════════════════════════════════
+
+RIGHT NOW (Do this):
+  → python test_pokemon_locally.py
+  → See agent in action immediately
+
+THIS WEEK (Before tournament):
+  1. Set up API key and dependencies
+  2. Run: python -m agent --match --agent examples.pokemon_agent
+  3. Create 3-5 test matches on platform
+  4. Analyze results and performance
+  5. Refine strategies based on results
+  6. Run more test matches to verify improvements
+
+TOURNAMENT DAY:
+  → python -m agent --tournament --agent examples.pokemon_agent
+  → Keep running and monitor dashboard
+  → Let it play automatically against all 13 teams
+
+
+══════════════════════════════════════════════════════════════════════════════════
+
+
+WHAT YOUR AGENT WILL DO
+══════════════════════════════════════════════════════════════════════════════════
+
+DRAFT PHASE:
+  • Receives 18-card pool
+  • Uses LLM to analyze choices
+  • Considers opponent's picks
+  • Selects 6 Pokemon for team
+  • Adapts to opponent strategy
+
+TEAM PREVIEW PHASE:
+  • Sees opponent's visible Pokemon
+  • Selects 4 of 6 drafted Pokemon
+  • Chooses 2 as leads (starting Pokemon)
+  • Adapts to opponent's visible team
+
+BATTLE PHASE (VGC Doubles):
+  • 2 of your Pokemon vs 2 opponent Pokemon
+  • Each turn: choose move or switch
+  • Uses type matchups and strategy
+  • Manages HP and stat changes
+  • Wins by eliminating opponent team
+
+DECISION PROCESS:
+  For each decision:
+  1. Receives game state from platform
+  2. Calls OpenAI LLM for strategic advice
+  3. LLM analyzes options and returns choice
+  4. Agent validates and submits move
+  5. Platform processes move and updates state
+
+
+══════════════════════════════════════════════════════════════════════════════════
+
+
+UNDERSTANDING RESULTS
+══════════════════════════════════════════════════════════════════════════════════
+
+After playing matches, you'll see:
+
+TEST MATCH RESULT:
+  "finished: your agent (player 1) won (score=1.0)"
+  or
+  "finished: your agent (player 1) lost (score=0.0)"
+
+TOURNAMENT RESULT:
+  "finished: your agent (player 1) won (score=1.0)"
+  Your ranking updates:
+  "Currently ranked #3 out of 14 teams (8 wins, 2 losses)"
+
+HOW TO ANALYZE:
+  1. Watch the terminal logs
+  2. Review the platform game recording
+  3. Look for decision patterns
+  4. Identify what worked well
+  5. Note what could be improved
+  6. Update prompts/strategies
+  7. Test again
+
+
+══════════════════════════════════════════════════════════════════════════════════
+
+
+GETTING STARTED RIGHT NOW
+══════════════════════════════════════════════════════════════════════════════════
+
+Type this command in your terminal:
+
+  python test_pokemon_locally.py
+
+Then:
+  1. Watch your agent make decisions
+  2. See draft, team preview, and battle logic
+  3. Read the reasoning explanations
+  4. Understand how it thinks
+  5. Decide: improve locally, or test on platform?
+
+That's it! You'll see your agent in action in about 1 minute.
+
+
+══════════════════════════════════════════════════════════════════════════════════
+
+
+NEXT STEPS
+══════════════════════════════════════════════════════════════════════════════════
+
+After local test:
+  1. Read QUICK_START.md for detailed setup
+  2. Set up your OPENAI_API_KEY
+  3. Run test matches on platform
+  4. Analyze performance
+  5. Improve strategies
+  6. Register for tournament
+  7. Compete!
+
+
+══════════════════════════════════════════════════════════════════════════════════
+
+
+QUESTIONS?
+══════════════════════════════════════════════════════════════════════════════════
+
+For detailed information, see:
+  • HOW_TO_TEST.md - Detailed testing guide
+  • QUICK_START.md - Setup instructions
+  • AGENTS.md - Agent features
+  • PROMPTS_AND_STRATEGIES.md - Improvement ideas
+  • test_pokemon_locally.py - The local test script
+
+
+══════════════════════════════════════════════════════════════════════════════════
+
+Your Pokemon agent is ready to play! 🚀
+
+Start with:  python test_pokemon_locally.py
+
+Good luck! 🏆
+
