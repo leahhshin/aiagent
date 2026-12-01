@@ -725,7 +725,12 @@ Return 2 species names from the available list."""
             opponent_active = observation.get("opponent_active", [])  # [pos A, pos B]
 
             if not my_active or len(my_active) < 2:
-                return WithReasoning(state.legal_actions[0], "Battle: cannot parse active Pokémon")
+                # Return fallback dict instead of Action object
+                return {
+                    "type": "doubles_turn",
+                    "slot_0": {"type": "pass"},
+                    "slot_1": {"type": "pass"}
+                }
 
             # Group legal actions by slot
             slot0_actions = []
@@ -762,10 +767,12 @@ Return 2 species names from the available list."""
 
         except Exception as e:
             print(f"⚠️  Battle move selection failed: {e}")
-            # Fallback: return first legal action
-            if state.legal_actions:
-                return state.legal_actions[0]
-            return None
+            # Fallback: return safe default dict (never Action objects!)
+            return {
+                "type": "doubles_turn",
+                "slot_0": {"type": "pass"},
+                "slot_1": {"type": "pass"}
+            }
 
     def _pick_best_action(
         self, actions: list, my_active: str, opponent_active: list, observation: dict | None = None, time_budget: float = 10.0
