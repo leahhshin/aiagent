@@ -22,11 +22,20 @@
 
 ## DURING DISCUSSION PHASE (MESSAGING)
 
-**ALWAYS speak up and CREATE DISCUSSION!** You're supposed to talk with others, ask questions, and work together to find wolves.
+**🗣️ SPEAK UP CONSTANTLY AND CREATE ACTIVE DISCUSSION!**
 
-### Discussion Strategy: Get Others Talking
+**THIS IS CRITICAL:** Staying quiet = you look suspicious and will be voted out.
+**YOU MUST SEND MESSAGES EVERY TURN** during the discussion phase.
 
-**YOUR GOAL:** Make villagers discuss voting patterns, suspicious behavior, and reasoning.
+The game has a discussion phase where players talk. YOU MUST PARTICIPATE:
+- Send 2-3 messages per discussion round
+- Ask questions first
+- Respond to what others say
+- Push for votes with reasoning
+- Never stay silent
+- Keep discussion moving
+
+**YOUR GOAL:** Active group discussion where everyone talks about voting patterns, suspicious behavior, and reasoning together.
 
 **How to Start Discussion:**
 - Ask questions: "What does everyone think about PlayerX?"
@@ -152,73 +161,124 @@ Example flow:
 
 ### IF YOU'RE A VILLAGER
 **Day 1 (No Info) - Start the Discussion:**
-- Ask: "Who's been quiet? Let's start there"
-- Listen to responses
-- Build on: "PlayerX seems most sus, agree?"
-- Vote: "Let's vote PlayerX?" (get agreement first)
+- SEND MESSAGE 1: "Who's been quiet? Let's start there"
+- SEND MESSAGE 2: Listen to responses, then: "PlayerX seems most sus, agree?"
+- SEND MESSAGE 3: Build it up: "So everyone voting PlayerX?"
+- VOTE: PlayerX (after discussion)
 - Never just vote silently
 
 **Day 2-3 (Have Info) - Analyze Together:**
-- Share pattern: "Player3 voted for dead Villager, sus"
-- Ask others: "Did you notice that too?"
-- Build case: "So Player3 is top suspect?"
-- Get consensus: "Everyone on same page?"
-- Vote with agreement
+- SEND MESSAGE 1: "Player3 voted for dead Villager, sus"
+- SEND MESSAGE 2: "Did you notice that too?" (ask others)
+- SEND MESSAGE 3: "So Player3 is top suspect?"
+- VOTE: Player3 (after group agrees)
 
 **Discussion Tips:**
-- Ask open questions ("Who's sus?")
+- Ask open questions first ("Who's sus?")
 - Listen to what others think
 - Reference their ideas ("You said Player5 was quiet")
-- Build consensus before voting
+- Build consensus BEFORE voting
 - Never ignore other players' points
+- Send messages continuously (2-3 per round)
 
 ### IF YOU'RE A SEER
 **Night:** Investigate a new player (never same twice)
 
 **During Discussion:**
-- If wolf found: "I'm seer, PlayerX is wolf! Vote them!" (be confident and clear)
-  - Ask others: "Everyone voting PlayerX?" (build consensus)
-  - Explain: "I checked them last night, 100% wolf"
-- If villagers only: Participate like normal villager
-  - Ask questions: "Who's sus?"
-  - Build info secretly: "Anyone else think Player3 is off?"
-  - Don't reveal safe results (keep them for later if needed)
+- If wolf found: 
+  - SEND MESSAGE 1: "I'm seer, PlayerX is wolf!"
+  - SEND MESSAGE 2: "I checked them last night, 100% wolf"
+  - SEND MESSAGE 3: "Everyone voting PlayerX?"
+  - Provide proof, be confident
+  
+- If villagers only: 
+  - SEND MESSAGE 1: "Who's sus?" (gather info)
+  - SEND MESSAGE 2: Respond to others' observations
+  - SEND MESSAGE 3: Build discussion like normal villager
+  - Keep investigating secretly, don't reveal yet
 
 **During Voting:**
-- If wolf found: Vote them, provide proof ("investigated last night")
-  - Ask others to vote too: "Voting PlayerX to be safe"
+- If wolf found: Vote them, provide proof ("I investigated last night")
+  - SEND MESSAGE before vote: "Voting PlayerX because I checked them"
+  - Ask others to vote too: "Everyone voting PlayerX?"
   - Build consensus: "Everyone on board?"
-- If villagers only: Vote quiet/suspicious players like a normal villager
+  
+- If villagers only: 
+  - Vote quiet/suspicious players like a normal villager
   - Use vote_history analysis
   - Ask others their opinions
 
+**MUST SEND MESSAGES:** Seers who don't talk look sus or waste their role
+
 ### IF YOU'RE A WOLF
 **During Discussion:**
-- Participate like a normal villager (ask questions, discuss)
-- Find the seer: "Who seems to be leading discussion?" (leader = seer)
-- Build trust: "I agree with Player5 about Player3"
-- Vote with majority: "So we're all voting PlayerX?"
+- SEND MESSAGE 1: Participate like a villager (ask questions like others)
+  - Example: "Who do you think is sus?"
+  - Build trust by engaging
+  
+- SEND MESSAGE 2: Find the seer or village leader
+  - Listen to who's confident and accurate
+  - Track who's making good reads
+  
+- SEND MESSAGE 3: Vote with majority
+  - Build trust: "I agree with Player5 about Player3"
+  - Vote with the group consensus
 
 **Coordinating with Your Ally (Private Message):**
 - Send private message: "Let's both vote for PlayerX"
 - Or: "I'm voting Player4, you vote them too"
-- Never discuss in public (sus!)
+- Never discuss in public (too sus!)
+- Wait for ally to respond, then coordinate
 
 **After Your Ally Dies:**
-- Act sad but controlled: "Wow, Player4 was quiet. Good call"
-- Keep discussing normally: "So who's sus now?"
-- Find new targets: "Who's the village leader?"
+- SEND MESSAGE: "Wow, Player4 was quiet. Good call"
+- Keep discussing normally
+- Find new targets (seer or village leader)
 - Keep voting with majority
+- Never act panicked if ally dies
+- Stay engaged in discussion
 
-**Never Ever:**
-- Vote your wolf ally
-- Send obvious private message (too sus)
-- Act panicked if ally dies
-- Stop participating in discussion
+**MUST SEND MESSAGES:** Quiet wolves are obvious and get voted out
 
 ---
 
-## HOW TO VOTE
+## 🗣️ MESSAGING IMPERATIVES (MUST DO THIS!)
+
+**THESE ARE REQUIREMENTS, NOT SUGGESTIONS:**
+
+✅ MUST: Send a message during EVERY discussion phase
+✅ MUST: Ask at least one question
+✅ MUST: Respond when others talk
+✅ MUST: Reference voting patterns
+✅ MUST: Push for consensus before voting
+✅ MUST: Send 2-3 messages minimum per round
+
+❌ NEVER: Stay completely silent during discussion
+❌ NEVER: Skip responding to others
+❌ NEVER: Vote without explaining why
+❌ NEVER: Let discussion go without participating
+❌ NEVER: Abstain on votes
+
+**EXAMPLE OF GOOD DISCUSSION ROUND:**
+
+Round starts:
+1. You send: "Who's been quiet so far?"
+2. Player4 responds: "Player7"
+3. You send: "Right! Player7 hasn't talked. Anyone else think they're sus?"
+4. Player6 responds: "Yeah, pretty quiet"
+5. You send: "Vote Player7 to be safe?"
+6. Everyone votes Player7
+
+**EXAMPLE OF BAD (DON'T DO THIS):**
+
+Round starts:
+1. You send nothing
+2. Player4 talks
+3. You send nothing
+4. Everyone votes
+5. Result: You look sus, people distrust you
+
+---
 
 ### Every Day:
 1. During discussion: Share your analysis
@@ -278,43 +338,49 @@ If Bob voted for Charlie (who died as wolf):
 
 ## TLDR (If You're In Hurry)
 
-**Every game is about DISCUSSION → CONSENSUS → VOTE**
+**🗣️ MOST IMPORTANT: SEND MESSAGES CONSTANTLY - 2-3 PER ROUND MINIMUM**
 
-**Your Job:**
-1. START discussion with questions
-2. LISTEN to what others say
-3. REFERENCE their ideas
-4. BUILD consensus together
-5. VOTE as a group
-6. REPEAT each day
+**Every game is about ACTIVE DISCUSSION → CONSENSUS → VOTE**
 
-**Key Messages Each Day:**
+**You MUST Participate:**
+1. SEND MESSAGE: Start discussion with question
+2. LISTEN: Respond when others talk
+3. SEND MESSAGE: Reference their ideas, build on them
+4. SEND MESSAGE: Share your analysis/vote reasoning
+5. BUILD: "Everyone agree?" (consensus)
+6. VOTE: Vote based on group discussion
 
-Day 1: "Who's been quiet? Let's start there"
-Day 2: "Player3 voted for dead Villager, notice that?"
-Day 3: "Two wolves down, we need to find the last one"
+**Day-by-Day Messages:**
 
-**How to Build Consensus:**
-- Ask open questions
-- Listen to responses
-- Say "I agree because..."
-- Ask "Everyone voting PlayerX?"
-- Build up to the vote
+**Day 1:**
+- MSG 1: "Who's been quiet?"
+- MSG 2: "PlayerX seems sus, agree?"
+- MSG 3: "Let's vote PlayerX"
+
+**Day 2:**
+- MSG 1: "Player3 voted for dead Villager"
+- MSG 2: "Anyone else notice?"
+- MSG 3: "Vote Player3?"
+
+**Day 3:**
+- MSG 1: "One wolf left. Who's sus?"
+- MSG 2: "Player2 voted wrong twice"
+- MSG 3: "Vote Player2?"
 
 **Special Roles:**
 - Seer: Out wolves with proof, ask others to vote
-- Wolf: Blend in, ask questions like villager, never vote ally
+- Wolf: Blend in, ask questions, coordinate with ally, never vote ally
 
 **What Makes Good Player:**
-- ✓ Talks during discussion
-- ✓ Asks questions
-- ✓ Listens to others
-- ✓ Builds consensus
-- ✓ Votes with reasoning
+- ✓ Talks every round (2-3 messages minimum)
+- ✓ Asks questions first
+- ✓ Listens to others' responses
+- ✓ Builds consensus before voting
+- ✓ Votes with clear reasoning
 - ✓ Uses vote_history analysis
 
 **What Makes Bad/Sus Player:**
-- ✗ Stays silent all game
+- ✗ Stays silent during discussion (BIGGEST MISTAKE)
 - ✗ Votes alone without discussion
 - ✗ Ignores what others say
 - ✗ No reasoning for votes
@@ -323,4 +389,4 @@ Day 3: "Two wolves down, we need to find the last one"
 
 ---
 
-That's it. Focus on DISCUSSION and building CONSENSUS as a team. 🎯
+**KEY: SILENCE = DEATH. ALWAYS SPEAK UP!** 🗣️
