@@ -549,13 +549,29 @@ Return 4 species names from your roster."""
     def _fallback_team_preview(self, state: GameState) -> Any:
         """Fallback for team preview if parsing fails."""
         try:
-            # Try to extract from first legal action's input
+            # Try to extract actual roster from observation
+            observation = state.raw.get("observation", {})
+            my_team = observation.get("my_roster", [])
+            
+            if my_team and isinstance(my_team, list) and len(my_team) >= 4:
+                my_poke_names = [p.get("species", "") for p in my_team if p.get("species", "")]
+                if len(my_poke_names) >= 4:
+                    # Sort by meta priority and pick top 4
+                    sorted_names = sorted(my_poke_names, key=lambda p: self._get_meta_priority(p), reverse=True)
+                    best_4 = sorted_names[:4]
+                    best_leads = best_4[:2]
+                    return {
+                        "type": "select_lineup",
+                        "bring": best_4,
+                        "leads": best_leads
+                    }
+            
+            # If that fails, try to extract from legal action template
             if state.legal_actions:
                 first_action = state.legal_actions[0]
                 if hasattr(first_action, 'input') and isinstance(first_action.input, dict):
                     template = first_action.input.get("action", {})
                     if isinstance(template, dict) and "bring" in template:
-                        # Return with first 4 of template roster as leads (bare dict, not wrapped!)
                         bring = template.get("bring", [])[:4]
                         leads = bring[:2]
                         return {
@@ -563,14 +579,15 @@ Return 4 species names from your roster."""
                             "bring": bring,
                             "leads": leads
                         }
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"⚠️  Team preview fallback extraction failed: {e}")
         
-        # Last resort: return bare dict with first legal action converted
+        # Absolute last resort: just return first action template if nothing else works
+        # This should never happen but prevents complete failure
         return {
             "type": "select_lineup",
-            "bring": ["Kyogre", "Groudon", "Incineroar", "Venusaur"],
-            "leads": ["Kyogre", "Groudon"]
+            "bring": ["pokemon1", "pokemon2", "pokemon3", "pokemon4"],
+            "leads": ["pokemon1", "pokemon2"]
         }
     
     def _score_team_preview(self, my_four: list[str], opponent_six: list[str]) -> float:
@@ -732,11 +749,14 @@ Return 2 species names from the available list."""
 
             if not my_active or len(my_active) < 2:
                 # Return fallback dict instead of Action object
+                print(f"⚠️  Cannot parse active Pokemon: my_active={my_active}")
                 return {
                     "type": "doubles_turn",
                     "slot_0": {"type": "pass"},
                     "slot_1": {"type": "pass"}
                 }
+
+            print(f"🎮 Battle turn: {my_active[0]} vs {opponent_active}, {len(state.legal_actions)} legal actions")
 
             # Group legal actions by slot
             slot0_actions = []
@@ -758,12 +778,18 @@ Return 2 species names from the available list."""
             # Ensure we have actions for both slots
             if not slot0_actions:
                 slot0_actions = state.legal_actions
+                print(f"ℹ️  No explicit slot 0 actions, using all legal actions")
             if not slot1_actions:
                 slot1_actions = state.legal_actions
+                print(f"ℹ️  No explicit slot 1 actions, using all legal actions")
+
+            print(f"ℹ️  slot0_actions={len(slot0_actions)}, slot1_actions={len(slot1_actions)}")
 
             # Score and pick for each slot (with LLM if available)
             best_slot0 = self._pick_best_action(slot0_actions, my_active[0], opponent_active, observation, time_budget)
             best_slot1 = self._pick_best_action(slot1_actions, my_active[1], opponent_active, observation, time_budget)
+
+            print(f"ℹ️  Selected: slot0={getattr(best_slot0, 'action_id', None)}, slot1={getattr(best_slot1, 'action_id', None)}")
 
             # Build doubles_turn response - return dict directly (not wrapped)
             response = {
@@ -772,10 +798,13 @@ Return 2 species names from the available list."""
                 "slot_1": self._action_to_dict(best_slot1)
             }
 
+            print(f"ℹ️  Response: {response}")
             return response
 
         except Exception as e:
             print(f"⚠️  Battle move selection failed: {e}")
+            import traceback
+            traceback.print_exc()
             # Fallback: pick first legal action for each slot
             if state.legal_actions:
                 return {
@@ -798,6 +827,7 @@ Return 2 species names from the available list."""
         ALWAYS returns an action if one is available (never None).
         """
         if not actions:
+            print(f"⚠️  No actions available for {my_active}")
             return None
 
         # Try LLM first
@@ -818,6 +848,10 @@ Return 2 species names from the available list."""
                 best_score = score
                 best_action = action
 
+        if not best_action:
+            print(f"⚠️  Scoring failed, returning first action for {my_active}")
+            best_action = actions[0]
+        
         return best_action  # Always return something (never None if actions non-empty)
 
     def _action_to_dict(self, action: Any) -> dict:
