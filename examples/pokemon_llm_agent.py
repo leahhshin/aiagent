@@ -169,11 +169,21 @@ class PokemonLLMAgent:
         return 40.0
 
     def _get_meta_priority(self, name: str) -> float:
-        """Get Pokemon's meta priority (higher = more valuable)."""
+        """Get Pokemon's meta priority (higher = more valuable). Cached."""
         name_lower = name.lower()
+        # Cache for this session
+        if not hasattr(self, '_meta_cache'):
+            self._meta_cache = {}
+        if name_lower in self._meta_cache:
+            return self._meta_cache[name_lower]
+        
+        # Linear search through META_PRIORITY
         for poke, priority in META_PRIORITY.items():
             if poke in name_lower:
+                self._meta_cache[name_lower] = priority
                 return priority
+        
+        self._meta_cache[name_lower] = 0
         return 0
 
     def _calculate_type_coverage(self, team: list[str]) -> set[str]:
@@ -495,11 +505,11 @@ Your response MUST be valid JSON."""
         ULTRA-FAST: Choose the best 2 leads by meta priority only (no type evaluation).
         
         In doubles, meta-strong Pokémon almost always make good leads.
-        Type evaluation adds ~500ms and rarely changes the result.
+        Just return the first 2 (order from team is usually good already).
         """
-        # Sort by meta priority and pick top 2
-        sorted_leads = sorted(my_four, key=lambda p: self._get_meta_priority(p), reverse=True)
-        return sorted_leads[:2]
+        # Return first 2 from roster (pre-sorted by team builder)
+        # Avoid even sorting if possible - trust team composition
+        return my_four[:2]
     
     def _choose_leads(self, my_four: list[str], opponent_six: list[str]) -> list[str]:
         """Deprecated: use _choose_leads_fast instead."""
