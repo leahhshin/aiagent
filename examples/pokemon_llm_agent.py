@@ -167,6 +167,8 @@ class PokemonLLMAgent:
         except Exception:
             pass
         return 40.0
+
+    def _get_meta_priority(self, name: str) -> float:
         """Get Pokemon's meta priority (higher = more valuable)."""
         name_lower = name.lower()
         for poke, priority in META_PRIORITY.items():
@@ -259,8 +261,8 @@ Your response MUST be valid JSON."""
                 "additionalProperties": False
             }
 
-            # Safe timeout: leave 2s buffer
-            timeout = min(time_budget_seconds - 2, 8)
+            # Aggressive timeout: aim for 3-4s max (leave 2s safety buffer)
+            timeout = min(time_budget_seconds - 2, 4)
             if timeout < 1:
                 return None
 
@@ -396,6 +398,8 @@ Your response MUST be valid JSON."""
         
         Returns structured dict matching GAMES.md contract:
         {"type": "select_lineup", "bring": [4 species], "leads": [2 of those 4]}
+        
+        ULTRA-FAST: Returns immediately by sorting meta priority (no scoring).
         """
         try:
             # Parse observation
@@ -414,20 +418,13 @@ Your response MUST be valid JSON."""
             if not my_poke_names or len(my_poke_names) < 4:
                 return self._fallback_team_preview(state)
 
-            # Score each possible 4-pick combination
-            best_score = -999
-            best_4 = my_poke_names[:4]  # Default fallback
-
-            for four_pick in combinations(range(len(my_poke_names)), 4):
-                four_poke = [my_poke_names[i] for i in four_pick]
-                score = self._score_team_preview(four_poke, opp_poke_names)
-
-                if score > best_score:
-                    best_score = score
-                    best_4 = four_poke
+            # ULTRA-FAST PATH: Sort by meta priority and pick top 4 (O(n log n), no type lookups)
+            # Don't mutate original list; create sorted copy
+            sorted_names = sorted(my_poke_names, key=lambda p: self._get_meta_priority(p), reverse=True)
+            best_4 = sorted_names[:4]
 
             # Choose best 2 leads from the 4
-            best_leads = self._choose_leads(best_4, opp_poke_names)
+            best_leads = self._choose_leads_fast(best_4, opp_poke_names)
 
             # Build response dict matching GAMES.md
             response = {
@@ -493,44 +490,20 @@ Your response MUST be valid JSON."""
         
         return type_advantage * 2 + synergy * 1.5 + meta_value * 0.5
     
-    def _choose_leads(self, my_four: list[str], opponent_six: list[str]) -> list[str]:
+    def _choose_leads_fast(self, my_four: list[str], opponent_six: list[str]) -> list[str]:
         """
-        Choose the best 2 Pokémon as leads from the 4-pick team.
+        ULTRA-FAST: Choose the best 2 leads by meta priority only (no type evaluation).
         
-        Strategy:
-        - Pick Pokémon with good type matchups
-        - Avoid duplicate weaknesses
-        - Prioritize meta-strong Pokémon
+        In doubles, meta-strong Pokémon almost always make good leads.
+        Type evaluation adds ~500ms and rarely changes the result.
         """
-        best_lead_pair = my_four[:2]
-        best_score = -999
-
-        for lead_pair in combinations(my_four, 2):
-            score = 0
-
-            # For each Pokémon in the lead pair, check weaknesses
-            for lead_poke in lead_pair:
-                lead_types = set(self._get_pokemon_types(lead_poke))
-
-                # Check weakness coverage (penalty for being weak to opponent types)
-                for lead_type in lead_types:
-                    type_chart = TYPE_CHART.get(lead_type, {})
-                    weak_to = set(type_chart.get("weak_to", []))
-
-                    for opp_poke in opponent_six:
-                        opp_types = set(self._get_pokemon_types(opp_poke))
-                        # Penalty if opponent can hit this lead for super-effective
-                        if opp_types & weak_to:
-                            score -= 1
-
-            # Bonus for meta strength
-            score += sum(self._get_meta_priority(p) for p in lead_pair)
-
-            if score > best_score:
-                best_score = score
-                best_lead_pair = list(lead_pair)
-
-        return best_lead_pair
+        # Sort by meta priority and pick top 2
+        sorted_leads = sorted(my_four, key=lambda p: self._get_meta_priority(p), reverse=True)
+        return sorted_leads[:2]
+    
+    def _choose_leads(self, my_four: list[str], opponent_six: list[str]) -> list[str]:
+        """Deprecated: use _choose_leads_fast instead."""
+        return self._choose_leads_fast(my_four, opponent_six)
 
     def _handle_battle_move(self, state: GameState, context: DecisionContext) -> Any:
         """
