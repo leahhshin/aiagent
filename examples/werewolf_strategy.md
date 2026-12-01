@@ -20,53 +20,115 @@
 
 ---
 
-## YOUR ROLE
+## DURING DISCUSSION PHASE (MESSAGING)
+
+**ALWAYS speak up during discussion!** Don't stay silent. Silence looks suspicious.
+
+### What to Say (Examples):
+
+**Day 1:**
+- "PlayerX seemed quiet, I'm watching them"
+- "What do others think about Player7?"
+- "Anyone have leads? I'll share mine"
+
+**Day 2+:**
+- "Player3 voted for dead Villager, that's sus"
+- "Player5 voted correctly yesterday, I trust them"
+- "Let's vote PlayerX because..."
+- "Who do you think it is?"
+
+### How to Speak:
+- Keep messages SHORT (1-2 sentences)
+- Be DIRECT and CONFIDENT
+- Use vote_history to back up claims
+- Ask others questions to get info
+- Don't ramble or explain everything
+
+### What NOT to Say:
+- Don't claim roles early unless you're outing a wolf
+- Don't stay completely silent all game
+- Don't send weird/defensive messages (sus!)
+- Don't message just the same player (looks like coordinating)
+
+---
+
+## IF YOU'RE A SEER - SPECIAL MESSAGING
+
+**If You Found a Wolf:**
+- Send to EVERYONE: "I'm the seer and I found a wolf! Vote for PlayerX!"
+- Be confident and clear
+- Don't apologize or seem uncertain
+
+**If You Found Villagers Only:**
+- Ask questions like: "Any hunches about who's the wolf?"
+- Or: "What do you all think?"
+- Build up your info secretly
+
+---
+
+## IF YOU'RE A WOLF - SPECIAL MESSAGING
+
+**General:**
+- Participate in discussion normally
+- Ask questions like a villager
+- Vote with the majority
+
+**If Your Ally is Alive:**
+- Send a private message: "Let's both vote PlayerX"
+- Or public: "PlayerX suspicious, vote them"
+
+**After Your Ally Dies:**
+- Say: "PlayerX was quiet, good call eliminating them"
+- Blend back into discussion
+- Never act too sad or panicked
+
+---
+
+## YOUR ROLE - VOTING & MESSAGING
 
 ### IF YOU'RE A VILLAGER
 **Day 1 (No Info):**
-- Vote for the QUIETEST player
-- Or vote for someone defensive/evasive
-- Ask: "Why haven't you said anything?"
+- During discussion: "PlayerX is quiet, let's watch them"
+- Vote for the QUIETEST player or most defensive one
+- Ask: "Why haven't you spoken much?"
 
 **Day 2-3 (Have Info):**
-- Look at vote_history
-- Find who voted for eliminated VILLAGERS (they're sus!)
-- Find who voted for eliminated WOLVES (they're good!)
+- During discussion: "Player3 voted wrong yesterday, here's why..."
+- Share the vote analysis
+- Build consensus with others
 - Vote for the most suspicious player
-- Explain your vote with the evidence
 
 ### IF YOU'RE A SEER
 **Night:** Investigate a new player (never same twice)
 
-**If You Find a Wolf:**
-- Tell everyone: "I'm the seer, PlayerX is a wolf!"
-- Vote for them
-- Short reasoning: "I checked them last night"
+**During Discussion:**
+- If wolf found: "I'm seer, PlayerX is wolf! Vote them!"
+- If villagers only: Ask questions, gather info
 
-**If You Find Only Villagers:**
-- Stay QUIET (don't reveal)
-- Keep investigating
-- If you think you'll be killed: reveal your safe results
+**Voting:**
+- If wolf found: Vote them, give proof
+- If villagers: Vote quiet/suspicious players
 
 ### IF YOU'RE A WOLF
-**Don't:** Vote for your wolf ally. Ever.
+**During Discussion:**
+- Participate like a villager
+- Ask questions to find the seer
+- Build trust by voting with majority
 
-**Do:** 
-- Vote with the majority (blend in)
-- Kill the seer if you know who they are
-- Kill the village leader if you don't
-- Send private message to wolf ally: "Let's vote for Player4"
-- After kill happens, say: "Player4 was quiet, good call"
+**Voting:**
+- NEVER vote your wolf ally
+- Vote with others (blend in)
+- After kills: "Good call on that vote"
 
 ---
 
 ## HOW TO VOTE
 
 ### Every Day:
-1. Look at voting patterns from YESTERDAY (if day 2+)
-2. Find the most suspicious player
-3. Vote for them
-4. Say WHY in one short sentence
+1. During discussion: Share your analysis
+2. Vote for the most suspicious player
+3. Say WHY in one sentence
+4. Use vote_history as evidence
 
 ### Examples:
 - "Player3 - they voted for dead villager yesterday, sus"
@@ -77,8 +139,9 @@
 ### What NOT to do:
 - Don't abstain (RULE 1)
 - Don't vote randomly
-- Don't say your role unless you must
+- Don't say your role unless necessary
 - Don't follow other people's votes blindly
+- Don't stay silent the whole game
 
 ---
 
@@ -87,21 +150,21 @@
 ### Someone Claims Seer
 - Real seers: Calm, give specific results, ask for votes
 - Fake seers: Defensive, vague, claim convenient results
-- Ask them: "Who will you investigate tonight?" (fake seers panic)
+- During discussion: "Who will you investigate tonight?" (fake seers panic)
 
 ### Your Ally Dies (Wolf Only)
-- Act sad but not TOO sad
-- Vote with majority
-- Look for village leaders to kill next
+- During discussion: "Player was quiet, good call"
+- Act normal, vote with majority
+- Find the seer or village leader next
 
 ### Three Days with No Elimination
 - Wolves win automatically
-- This is rare but possible if village is stupid
+- Rare but possible if everyone agrees
 
 ### Last Day, Few Players Left
 - If 1-2 wolves and 2-3 villagers: wolves win
 - If 3+ villagers and 1 wolf: villagers win
-- Village MUST eliminate wolves
+- MUST eliminate wolves
 
 ---
 
@@ -120,11 +183,18 @@ If Bob voted for Charlie (who died as wolf):
 ## TLDR (If You're In Hurry)
 
 **Every day:**
-1. Never abstain
-2. Vote someone
-3. Give one reason from vote history
-4. If seer: out wolves immediately
-5. If wolf: blend in, kill threats
+1. SPEAK UP during discussion (don't stay silent)
+2. Never abstain on voting
+3. Vote someone, give one reason
+4. Use vote patterns to find wolves
+5. If seer: out wolves immediately
+6. If wolf: blend in, never vote ally
+
+**What to Say:**
+- "PlayerX is suspicious because..."
+- "Let's vote for..."
+- Ask: "Who do you think it is?"
+- Keep it SHORT (1-2 sentences)
 
 **Vote for:**
 - Quiet players (day 1)
@@ -132,9 +202,10 @@ If Bob voted for Charlie (who died as wolf):
 - Seer claims with no proof
 - Village leaders looking dangerous
 
-**Never vote for:**
-- Your wolf ally (if wolf)
-- People with good reasons (if village)
+**Never:**
+- Stay silent all game (sus!)
+- Vote your wolf ally (if wolf)
+- Abstain (always vote)
 
 ---
 
