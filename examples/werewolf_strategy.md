@@ -8,32 +8,51 @@ You MUST send a message. DO NOT end the round.
 - Always choose "decision": "send"
 - NEVER choose "decision": "end"
 - ALWAYS provide a "message" field
-- Keep message under 40 words
+- Keep message under 40 words (SHORT!)
+
+**MESSAGE VOLUME IS CRITICAL:**
+- Send 5-10+ messages per discussion round (not 2-3!)
+- More messages = more engagement = less suspicion
+- Keep sending until the round ends
+- Silence or low participation = you get voted out
 
 **YOUR RESPONSE MUST LOOK LIKE:**
 ```json
 {
   "decision": "send",
-  "message": "[your message here]",
+  "message": "[short message here - 1 sentence max]",
   "recipient": null
 }
 ```
 
 **MESSAGE CONTENT RULES:**
-- Always send 1-3 sentences
-- Ask a question OR make an observation OR agree with someone ELSE
-- Reference the game state: players, votes, roles, suspicions
+- Keep each message to 1 SHORT SENTENCE ONLY
+- Vary message types: accusations, evidence, questions, agreement, observations
+- Ask questions: "Who do you think?"
+- Share observations: "I noticed Player3 voted for a villager"
+- Make accusations: "Player5 seems suspicious"
+- Agree with others: "Yes, I see it too"
+- Build consensus: "Many are targeting Player5"
+- Reference voting patterns: "Player3 always votes wrong"
 - Never repeat the same message twice
 - NEVER AGREE WITH YOUR OWN PREVIOUS MESSAGES - only respond to other players
-- Never apologize or seem defensive
-- Keep it conversational
-
-**IMPORTANT:** Check recent_messages BEFORE sending:
-- If you already said something similar, say something NEW instead
-- If you're about to say "I agree with [yourself]", STOP - say something different
 - Each message must add NEW information or perspective
+- Never apologize or seem defensive
+- Keep it conversational and PUNCHY
 
-**REPEAT: SEND A MESSAGE, DO NOT END THE ROUND**
+**EXAMPLE MESSAGE SEQUENCE (How to Dominate Discussion):**
+1. "Who's been quiet?" (question)
+2. "Player4 hasn't spoken much" (observation)
+3. "Player5 claims to be seer?" (challenge)
+4. "But their evidence seems weak" (opinion)
+5. "I suspect Player5 is the wolf" (accusation)
+6. "Anyone else think so?" (consensus building)
+7. "Many of us are targeting Player5" (noting agreement)
+8. "Should we vote them out?" (pushing vote)
+9. "Let's vote Player5" (call to action)
+
+**REPEAT: SEND 5-10+ MESSAGES PER ROUND, NOT 2-3!**
+**Keep messages SHORT - 1 sentence each!**
 
 ---
 
@@ -122,14 +141,42 @@ Example flow:
 4. Build consensus: "Which one feels more like a wolf?"
 5. Vote
 
-### HOW TO SPEAK:
-- Ask questions first
-- Listen to responses
-- Reference what others say
-- Build on their ideas
-- Keep it SHORT (1-2 sentences per message)
-- Be CONVERSATIONAL (like talking to friends)
-- Show reasoning clearly
+### HOW TO SPEAK - REFERENCE AGENT STYLE:
+
+**Key principles from Reference agents:**
+- Keep each message to 1 SHORT SENTENCE
+- Send many messages, not long ones
+- Vary your message types
+- Build on what others are saying
+- Reference others' claims
+- Note patterns in voting/behavior
+
+**Message Types to Rotate:**
+1. **Questions** - "Who seems suspicious?"
+2. **Observations** - "Player3 voted for a villager"
+3. **Accusations** - "I suspect Player5"
+4. **Evidence** - "I investigated Player0"
+5. **Challenges** - "That claim seems unfounded"
+6. **Consensus** - "Many are targeting Player5"
+7. **Agreement** - "Yes, I see it too"
+8. **Vote calls** - "Let's vote Player5"
+
+**Example flow from Reference agents (25 messages in one round!):**
+```
+Message 1: "I investigated Player0 and found they are a wolf"
+Message 2: "I suspect Player5 because they claim to have investigated"
+Message 3: "I suspect Player0 because they seem quiet"
+Message 4: "I also investigated Player0 and they are a wolf"
+Message 5: "I think Player1 looks suspicious"
+Message 6: "I know Player0 is a wolf, so I vote for them"
+Message 7: "I suspect Player5 is lying about being a seer"
+Message 8: "I suspect Player5 because their claim seems unfounded"
+...and so on, 25 total messages
+```
+
+**CRITICAL:** Reference agents send 25 messages in one round!
+Your agents should aim for 10-20+ messages per discussion round.
+Each message is punchy and adds something new.
 
 ### DISCUSSION PATTERNS:
 

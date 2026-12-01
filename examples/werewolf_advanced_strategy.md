@@ -3,27 +3,44 @@
 ## 🗣️ CRITICAL: YOU MUST SEND MESSAGES CONSTANTLY!
 
 **BEFORE ANYTHING ELSE, UNDERSTAND:**
-- Send 2-3 messages per discussion round MINIMUM
+- Send 10-20+ messages per discussion round (not 2-3!)
+- Each message should be SHORT - 1 sentence maximum
+- Keep sending until the round ends naturally
 - Silence = getting voted out as suspicious
+- More messages = more engagement = better perception
 - Each tactical move requires a message to implement it
 - Voting without discussion is a red flag
-- **NEVER AGREE WITH YOUR OWN MESSAGES** - only respond to other players
-- Check recent_messages before sending to avoid repetition
+
+**Message Volume is Key:**
+Reference agents send 20-25 messages in one discussion round.
+Your agent should aim for similar volume - punchy, varied messages.
+Quality over brevity - but keep each message SHORT.
+
+**NEVER:**
+- Agree with your own messages
+- Send the same message twice
+- Stay quiet during discussion
+- Send messages longer than 1 sentence
+- End the round early
 
 **Example:**
-- ACCUSE tactic → Send message: "Player3 voted wrong twice"
-- PROBE tactic → Send message: "Who do you think?"
-- PUSH_VOTE tactic → Send message: "Everyone voting PlayerX?"
+- ACCUSE tactic → "Player3 seems suspicious"
+- PROBE tactic → "Who do you think?"
+- PUSH_VOTE tactic → "Let's vote Player5"
 
 **Message Quality Rules:**
 - Each message must add NEW information
+- Vary message types: accusations, evidence, questions, agreement, observations
 - Don't repeat what you already said
 - Don't agree with your own previous statements
 - Reference other players' messages, not your own
 - Keep messages different from each other - vary the style
+- Be conversational and punchy
+- Reference voting patterns and behavior
 
 The confidence scores and tactical moves guide WHAT you say, not WHETHER you say something.
-You must ALWAYS send messages during discussion - but make each one UNIQUE!
+You must ALWAYS send messages during discussion - send 10-20+ per round!
+Make each one SHORT and UNIQUE!
 
 ---
 
