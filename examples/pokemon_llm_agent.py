@@ -39,6 +39,14 @@ from examples.pokemon_battle_optimizer import (
     get_pokemon_types,
     score_move_quality,
 )
+from examples.pokemon_knowledge_db import (
+    get_pokemon_tier,
+    get_best_moves,
+    should_prioritize_move,
+    get_move_strategy_type,
+    is_meta_pokemon,
+    get_win_condition_for_pokemon,
+)
 from examples.battle_simulator import BattleSimulator, BattleState, PokemonState
 
 load_dotenv()
@@ -1070,47 +1078,125 @@ Return 2 species names from the available list."""
         return best_option.get("action") if best_option else None
 
     def _score_option(self, option: dict, my_active: str, opponent_active: list, observation: dict) -> float:
-        """Score a move/switch/pass option."""
+        """Score a move/switch/pass option using Pokemon VGC knowledge."""
         option_type = option.get("type", "pass")
         score = 0.0
 
         if option_type == "move":
             move_data = option.get("data", {})
-            move_name = move_data.get("name", "").lower()
-
-            # Prioritize protection moves
-            if any(keyword in move_name for keyword in ["protect", "follow me", "ally switch", "trick room", "tailwind"]):
-                score += 15
-
-            # Prioritize priority moves
-            priority = move_data.get("priority", 0)
-            if priority > 0:
-                score += 10
-
-            # Type advantage
+            move_id = move_data.get("move_id", "").lower()
+            move_name = move_data.get("name", move_id).lower()
+            power = move_data.get("base_power", 0)
+            accuracy = move_data.get("accuracy", 1.0)
+            
+            # === KNOWLEDGE-BASED PRIORITY ===
+            # Check if this move is known to be good in Doubles
+            knowledge_priority = should_prioritize_move(move_name)
+            score += knowledge_priority * 2  # Up to 20 points from knowledge
+            
+            # === MOVE STRATEGY TYPE BONUS ===
+            strategy_type = get_move_strategy_type(move_name)
+            strategy_bonus = {
+                "spread": 8,      # Heat Wave, Discharge - hit all
+                "redirect": 10,   # Follow Me, Rage Powder - protect ally
+                "priority": 7,    # Extreme Speed, Quick Attack
+                "setup": 6,       # Trick Room, Tailwind
+                "status": 5,      # Spore, Toxic
+                "protect": 9,     # Protect, Wide Guard
+                "control": 4,     # Trick, etc
+                "attack": 3,      # Normal damaging moves
+            }
+            score += strategy_bonus.get(strategy_type, 3)
+            
+            # === POWER SCORING ===
+            # Normalize power score (max 100 power moves)
+            power_score = min(power / 100.0 * 8, 8)
+            score += power_score
+            
+            # === TYPE ADVANTAGE (from TYPE_CHART) ===
             if opponent_active:
                 opp_name = opponent_active[0] if isinstance(opponent_active, list) else opponent_active
-                matchup = evaluate_move_matchup(move_name, opp_name)
-                score += matchup * 8
+                try:
+                    matchup = evaluate_move_matchup(move_name, opp_name)
+                    score += matchup * 10  # Type advantage is valuable
+                except:
+                    pass
+            
+            # === PRIORITY MOVES (Priority > 0 = goes first) ===
+            priority = move_data.get("priority", 0)
+            if priority > 0:
+                score += priority * 4  # Priority is valuable (max +8)
+            elif priority < 0:
+                score -= 2  # Negative priority is risky
+            
+            # === SPREAD DAMAGE MULTIPLIER (Doubles specific) ===
+            # Moves that hit both opponents are worth more
+            if any(kw in move_name for kw in ["heat-wave", "discharge", "dazzling-gleam", "explosion", "rock-slide"]):
+                score *= 1.2  # 20% bonus for spread damage
+            
+            # === COVERAGE BONUS ===
+            # Different type than current Pokemon = good coverage
+            try:
+                my_types = self._get_pokemon_types(my_active)
+                move_type = move_data.get("move_type", "").lower()
+                if move_type and move_type not in [t.lower() for t in my_types]:
+                    score += 2  # Coverage move bonus
+            except:
+                pass
+            
+            # === ACCURACY PENALTY ===
+            if accuracy < 1.0:
+                score *= accuracy  # Multiply by accuracy to penalize risky moves
+            
+            # === BONUS: IS THIS POKEMON'S KEY MOVE? ===
+            try:
+                key_moves = get_best_moves(my_active)
+                if move_name in [m.lower().replace("_", "-") for m in key_moves]:
+                    score += 3  # Bonus for using Pokemon's signature move
+            except:
+                pass
 
         elif option_type == "switch":
             switch_data = option.get("data", {})
-            species = switch_data.get("species", "")
-            # Switching has base score of 5
-            score += 5
-            # Add type advantage for switch-in
+            species = switch_data.get("species", "").lower()
+            hp_percent = switch_data.get("hp_percent", 1.0)
+            
+            # === POKEMON TIER BONUS ===
+            # Prefer meta-relevant Pokemon
+            if is_meta_pokemon(species):
+                score += 5
+            
+            tier = get_pokemon_tier(species)
+            tier_bonus = {"S": 5, "A": 4, "B": 2, "C": 0}
+            score += tier_bonus.get(tier, 0)
+            
+            # === HP PRIORITY ===
+            score += hp_percent * 8  # Prefer full health switches
+            
+            # === TYPE ADVANTAGE ===
             if opponent_active:
                 opp_name = opponent_active[0] if isinstance(opponent_active, list) else opponent_active
-                new_types = set(self._get_pokemon_types(species))
-                opp_types = set(self._get_pokemon_types(opp_name))
-                if opp_types:
-                    opp_type = list(opp_types)[0]
-                    opp_chart = TYPE_CHART.get(opp_type, {})
-                    if any(t in opp_chart.get("weak_to", []) for t in new_types):
-                        score += 8
+                try:
+                    new_types = set(self._get_pokemon_types(species))
+                    opp_types = set(self._get_pokemon_types(opp_name))
+                    
+                    if opp_types:
+                        opp_type = list(opp_types)[0]
+                        opp_chart = TYPE_CHART.get(opp_type, {})
+                        weak_to = opp_chart.get("weak_to", [])
+                        
+                        # Bonus for resisting opponent type
+                        if any(t in weak_to for t in new_types):
+                            score += 10
+                except:
+                    pass
+            
+            # === RISKY SWITCHES ===
+            if hp_percent < 0.3:
+                score -= 5  # Switching in low-HP Pokemon is risky
 
         elif option_type == "pass":
-            score = 1.0  # Lowest priority
+            score = 0  # Lowest priority (but not negative)
 
         return score
 
