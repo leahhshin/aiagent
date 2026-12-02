@@ -789,20 +789,15 @@ Return 2 species names from the available list."""
             my_active = observation.get("my_active", [])  # [slot 0, slot 1]
             opponent_active = observation.get("opponent_active", [])  # [pos A, pos B]
 
-            if not my_active or len(my_active) < 2:
-                # Return fallback dict instead of Action object
-                print(f"⚠️  Cannot parse active Pokemon: my_active={my_active}")
-                return {
-                    "type": "doubles_turn",
-                    "slot_0": {"type": "pass"},
-                    "slot_1": {"type": "pass"}
-                }
-
-            print(f"🎮 Battle turn: slot0={my_active[0]}, slot1={my_active[1]} vs opp={opponent_active}")
+            # Note: my_active might be empty early in turn, but we can still have moves/switches
+            if my_active and len(my_active) >= 2:
+                print(f"🎮 Battle turn: slot0={my_active[0]}, slot1={my_active[1]} vs opp={opponent_active}")
+            else:
+                print(f"⚠️  my_active incomplete: {my_active}, but will check for available moves/switches")
 
             # Extract available moves/switches from observation, not legal_actions
             # legal_actions has only ONE entry (the template)
-            my_moves = observation.get("my_moves", [{}])  # Moves for active Pokemon
+            my_moves = observation.get("my_moves", [])  # Moves for active Pokemon
             my_switches = observation.get("my_switches", [])  # Available switches
             
             # Build action options for each slot
@@ -862,19 +857,47 @@ Return 2 species names from the available list."""
             
             # Safety check: slot0 MUST have options (can't pass in slot 0 during normal battle)
             if not slot0_options:
-                print(f"🚨 CRITICAL: slot0 has no valid options! Using pass as emergency fallback.")
-                # This should never happen with proper data, but fail gracefully
-                best_slot0 = {"type": "pass"}
+                print(f"🚨 CRITICAL: slot0 has no valid options!")
+                print(f"   my_moves: {my_moves}")
+                print(f"   my_switches: {my_switches}")
+                print(f"   Trying to extract from legal_actions template...")
+                
+                # Try to extract valid moves from legal_actions template
+                if state.legal_actions:
+                    try:
+                        template = state.legal_actions[0].input.get("action", {})
+                        slots = template.get("slots", [])
+                        if slots and len(slots) > 0:
+                            slot0_template = slots[0]
+                            options = slot0_template.get("options", [])
+                            if options:
+                                # Pick first valid option from template
+                                best_slot0 = options[0]
+                                print(f"   ✅ Using first option from template: {best_slot0}")
+                            else:
+                                best_slot0 = {"type": "pass"}
+                        else:
+                            best_slot0 = {"type": "pass"}
+                    except Exception as e:
+                        print(f"   Failed to extract from template: {e}")
+                        best_slot0 = {"type": "pass"}
+                else:
+                    best_slot0 = {"type": "pass"}
             else:
                 # Pick best action for each slot using LLM or heuristics
+                active_name = my_active[0] if my_active else "unknown"
                 best_slot0 = self._pick_best_action_from_options(
-                    slot0_options, my_active[0], opponent_active, observation, time_budget, slot_num=0
+                    slot0_options, active_name, opponent_active, observation, time_budget, slot_num=0
                 )
             
             # Safety check: slot1 should always have pass option (which we add explicitly)
-            best_slot1 = self._pick_best_action_from_options(
-                slot1_options, my_active[1], opponent_active, observation, time_budget, slot_num=1
-            ) if slot1_options else {"type": "pass"}
+            if slot1_options:
+                active_name = my_active[1] if len(my_active) > 1 else "unknown"
+                best_slot1 = self._pick_best_action_from_options(
+                    slot1_options, active_name, opponent_active, observation, time_budget, slot_num=1
+                )
+            else:
+                best_slot1 = {"type": "pass"}
 
             # Build doubles_turn response - return dict directly (not wrapped)
             response = {
