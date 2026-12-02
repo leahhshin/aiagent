@@ -852,6 +852,36 @@ Return 2 species names from the available list."""
                 "label": "Pass",
                 "data": {}
             })
+            
+            # If slot1 has no moves from observation, try to extract from template
+            if not slot1_options or (len(slot1_options) == 1 and slot1_options[0].get("type") == "pass"):
+                print(f"ℹ️  slot1 has no moves from observation, trying template...")
+                if state.legal_actions:
+                    try:
+                        template = state.legal_actions[0].input.get("action", {})
+                        slots = template.get("slots", [])
+                        if slots and len(slots) > 1:
+                            slot1_template = slots[1]
+                            options = slot1_template.get("options", [])
+                            for opt in options:
+                                if opt.get("type") == "move":
+                                    # Transform to proper action format
+                                    target_options = opt.get("target_options", [])
+                                    if target_options:
+                                        best_target = target_options[0]["target"]
+                                        slot1_options.insert(0, {  # Insert before pass
+                                            "type": "move",
+                                            "action": {
+                                                "type": "move",
+                                                "move_id": opt.get("move_id"),
+                                                "target": best_target
+                                            },
+                                            "label": f"Move: {opt.get('move_id')}",
+                                            "data": opt
+                                        })
+                                        print(f"   ✅ Added move {opt.get('move_id')} from template")
+                    except Exception as e:
+                        print(f"   Failed to extract slot1 from template: {e}")
 
             print(f"ℹ️  slot0 has {len(slot0_options)} options, slot1 has {len(slot1_options)} options")
             
@@ -871,8 +901,23 @@ Return 2 species names from the available list."""
                             slot0_template = slots[0]
                             options = slot0_template.get("options", [])
                             if options:
-                                # Pick first valid option from template
-                                best_slot0 = options[0]
+                                # Transform template move into proper action format
+                                template_action = options[0]
+                                if template_action.get("type") == "move":
+                                    # Template has the move, need to pick a valid target
+                                    target_options = template_action.get("target_options", [])
+                                    if target_options:
+                                        best_target = target_options[0]["target"]
+                                        best_slot0 = {
+                                            "type": "move",
+                                            "move_id": template_action.get("move_id"),
+                                            "target": best_target
+                                        }
+                                        print(f"   ✅ Extracted move {template_action.get('move_id')} with target {best_target}")
+                                    else:
+                                        best_slot0 = template_action  # Return as-is
+                                else:
+                                    best_slot0 = template_action
                                 print(f"   ✅ Using first option from template: {best_slot0}")
                             else:
                                 best_slot0 = {"type": "pass"}
@@ -880,6 +925,8 @@ Return 2 species names from the available list."""
                             best_slot0 = {"type": "pass"}
                     except Exception as e:
                         print(f"   Failed to extract from template: {e}")
+                        import traceback
+                        traceback.print_exc()
                         best_slot0 = {"type": "pass"}
                 else:
                     best_slot0 = {"type": "pass"}
@@ -891,13 +938,24 @@ Return 2 species names from the available list."""
                 )
             
             # Safety check: slot1 should always have pass option (which we add explicitly)
-            if slot1_options:
+            # But if we have valid moves, don't use pass
+            if not slot1_options or (len(slot1_options) == 1 and slot1_options[0].get("type") == "pass"):
+                # Only pass available
+                print(f"ℹ️  slot1: only pass available")
+                best_slot1 = {"type": "pass"}
+            else:
+                # We have real moves/switches for slot1
                 active_name = my_active[1] if len(my_active) > 1 else "unknown"
                 best_slot1 = self._pick_best_action_from_options(
                     slot1_options, active_name, opponent_active, observation, time_budget, slot_num=1
                 )
-            else:
-                best_slot1 = {"type": "pass"}
+                # If LLM returns None or pass when we have moves, pick first move instead
+                if not best_slot1 or best_slot1.get("type") == "pass":
+                    for opt in slot1_options:
+                        if opt.get("type") != "pass":
+                            best_slot1 = opt.get("action", opt)
+                            print(f"ℹ️  slot1: LLM chose pass but moves available, using first move instead")
+                            break
 
             # Build doubles_turn response - return dict directly (not wrapped)
             response = {
