@@ -791,9 +791,13 @@ Return 2 species names from the available list."""
             slot0_options = []
             slot1_options = []
 
-            # Add move options
+            # Add move options (SKIP EMPTY MOVES - they're just default placeholders)
             for i, move_data in enumerate(my_moves[:4]):  # Typically 4 moves max
-                move_id = move_data.get("id", f"move_{i}")
+                # CRITICAL: Skip empty move dicts - they indicate missing data
+                if not move_data or not move_data.get("id"):
+                    continue
+                
+                move_id = move_data.get("id")
                 move_name = move_data.get("name", move_id)
                 slot0_options.append({
                     "type": "move",
@@ -815,7 +819,11 @@ Return 2 species names from the available list."""
             # Slot1 (second Pokemon) - usually can only pass or use specific moves
             my_moves_slot1 = observation.get("my_moves_slot1", [{}]) if "my_moves_slot1" in observation else my_moves
             for i, move_data in enumerate(my_moves_slot1[:4]):
-                move_id = move_data.get("id", f"move_{i}")
+                # CRITICAL: Skip empty move dicts
+                if not move_data or not move_data.get("id"):
+                    continue
+                
+                move_id = move_data.get("id")
                 move_name = move_data.get("name", move_id)
                 slot1_options.append({
                     "type": "move",
@@ -824,7 +832,7 @@ Return 2 species names from the available list."""
                     "data": move_data
                 })
 
-            # Always allow pass
+            # Always allow pass for slot1 (support Pokemon)
             slot1_options.append({
                 "type": "pass",
                 "action": {"type": "pass"},
@@ -833,14 +841,22 @@ Return 2 species names from the available list."""
             })
 
             print(f"ℹ️  slot0 has {len(slot0_options)} options, slot1 has {len(slot1_options)} options")
-
-            # Pick best action for each slot using LLM or heuristics
-            best_slot0 = self._pick_best_action_from_options(
-                slot0_options, my_active[0], opponent_active, observation, time_budget, slot_num=0
-            )
+            
+            # Safety check: slot0 MUST have options (can't pass in slot 0 during normal battle)
+            if not slot0_options:
+                print(f"🚨 CRITICAL: slot0 has no valid options! Using pass as emergency fallback.")
+                # This should never happen with proper data, but fail gracefully
+                best_slot0 = {"type": "pass"}
+            else:
+                # Pick best action for each slot using LLM or heuristics
+                best_slot0 = self._pick_best_action_from_options(
+                    slot0_options, my_active[0], opponent_active, observation, time_budget, slot_num=0
+                )
+            
+            # Safety check: slot1 should always have pass option (which we add explicitly)
             best_slot1 = self._pick_best_action_from_options(
                 slot1_options, my_active[1], opponent_active, observation, time_budget, slot_num=1
-            )
+            ) if slot1_options else {"type": "pass"}
 
             # Build doubles_turn response - return dict directly (not wrapped)
             response = {
