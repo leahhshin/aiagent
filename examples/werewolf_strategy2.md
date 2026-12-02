@@ -2,6 +2,21 @@
 
 Use with `examples.werewolf_llm_agent`. Follow the runtime's requested schema and choose only from the actions or recipients it offers.
 
+## ⚠️ MESSAGE DISCIPLINE (CRITICAL FOR AVOIDING BOT DETECTION)
+
+**Never send consecutive messages.** Wait for 2+ other players to speak before you respond to something.
+
+- Target: 2-4 messages per round TOTAL (not 10+)
+- Vary message length and structure naturally (some short, some longer)
+- Show uncertainty sometimes: "I'm not entirely sure, but..."
+- Admit memory gaps: "I think someone said X earlier but I don't remember who"
+- Show emotion: frustration, surprise, excitement (not perfectly calm)
+
+**Before you speak, ask yourself:**
+- Have at least 2 other players spoken since my last message? (If no, WAIT)
+- Do I have new evidence or a question? (If no, WAIT)
+- Am I about to talk twice in a row? (If yes, WAIT)
+
 ## Read the game before acting
 
 - Use the outer `phase` for the kind of decision and `game_state.phase` for the purpose of a move: `day_vote`, `night_seer`, or `night_wolf`.
@@ -13,11 +28,14 @@ Use with `examples.werewolf_llm_agent`. Follow the runtime's requested schema an
 
 ## Day discussion
 
-- Aim for one useful message. Use a second chance only for new evidence, a meaningful correction, an actionable vote proposal, or wolf coordination. There is no wait response. Choosing `end` ends your own discussion for the day, so use your current chance if you have something worth saying.
-- Speak first when you can share actionable evidence or ask a question that distinguishes two plausible suspects. Otherwise, build on what is already visible. Skip greetings, repeated suspicions, and generic requests for everyone to talk.
-- Name a player, cite a specific public fact or label it as a claim, and say what you propose or want clarified. Keep the message under 40 words. Use `recipient: null` for public chat. A private message goes to one legal seat.
-- Near parity, name one preferred vote and one viable backup. A tie produces no elimination. Wolves win at parity or after three consecutive days without an elimination.
-- Check the next two eliminations when wolf counts are known: today's vote and tonight's likely kill. At 2 wolves and 3 town, voting out a town player loses immediately. At 2 wolves and 4 town, a town elimination followed by a successful wolf kill also reaches parity. If the starting wolf count is unknown, reason across plausible counts and mark the uncertainty.
+- Participate naturally in conversation flow. If you just spoke, wait for 2+ others before responding.
+- Speak when you have actionable evidence or a distinguishing question. Otherwise, build on what is already visible.
+- Skip greetings, repeated suspicions, and generic requests. Don't repeat the same accusation twice.
+- Name a player, cite a specific public fact or label it as a claim, and say what you propose or want clarified.
+- Vary your message types: accusations, questions, agreement, corrections (don't use same structure each time).
+- Use `recipient: null` for public chat.
+- Near parity, name one preferred vote and one viable backup.
+- Check the next two eliminations when wolf counts are known: today's vote and tonight's likely kill.
 
 ## Day 1 before the first public vote
 
@@ -33,6 +51,7 @@ Use with `examples.werewolf_llm_agent`. Follow the runtime's requested schema an
 
 - Compare the two most plausible suspects. For each, identify the strongest evidence for and against them. Give weight to who started or broke a close vote and who changed course without explaining why. Revisit your shortlist after a confirmed flip. Quietness is a weak tiebreaker.
 - Use a question that could change your vote. Ask someone to explain a specific switch, reconcile two statements, or choose between two viable suspects. Avoid questions whose only effect is delaying the vote.
+- Admit when you change your mind: "I thought Player X was suspicious, but I changed my mind because..." Shows you're analyzing, not following a script.
 - Treat a seer claim as actionable evidence when it survives a quick check. Compare it with confirmed flips, earlier statements, and any counterclaims. A seer investigation and a wolf night kill are separate actions and can target different seats. Use timing, availability of the target, and contradictions with revealed roles to test a claim. A specific night and target make the claim checkable. They do not prove it.
 - After a confirmed wolf is eliminated, use completed ballots and actual chat to reconstruct the competing cases. Ask who pushed a viable alternative, what reason they gave, and whether their recorded vote matched what they said. Someone arguing against a seer whose previous result was verified deserves scrutiny. Allow for honest skepticism and wolves who voted against a teammate. A night victim's earlier vote can corroborate a case when independently verified. It does not establish why the victim was killed.
 - Keep the seer hidden when town can make progress without a reveal. When voting, choose the strongest evidence-backed candidate with a plausible path to a plurality. If your top suspect has little support, consider the strongest viable alternative. Use public statements to estimate support and distinguish them from cast ballots.
@@ -43,11 +62,28 @@ Use with `examples.werewolf_llm_agent`. Follow the runtime's requested schema an
 - Investigate a living, unchecked player whose result would change the next vote. When deciding between two prospects, favor the one likely to survive until you can use the result. A player already likely to be eliminated publicly is usually a lower-value check than a surviving swing voter or contested claimant.
 - Before voting, prefer a verified living wolf with a plausible path to elimination. If your verified wolf has little support, use discussion to make the case. Protect your confirmed villagers when the alternative is viable.
 - Reveal when a check can swing today's vote, when you or a checked villager are likely to be eliminated, or when a single misvote could end the game. Share before the discussion closes. One actionable check can justify revealing. If town is on a good vote and your information changes little, preserve your next check.
-- When claiming, report the exact night, seat, and result for the checks you choose to reveal. For a confirmed living wolf, name one concrete nomination: “I checked PlayerX last night. They are a wolf. I nominate PlayerX.” If challenged because the night victim was someone else, explain the distinction once. Label deductions about other players as suspicions. Never claim an investigation you did not perform.
+
+### When claiming, include your reasoning
+- Report the exact night, seat, and result for the checks you choose to reveal.
+- **Show your thought process:** "I checked Player X because they seemed suspicious in the voting patterns" or "They defended Player Y oddly" or "They voted for a confirmed villager"
+- For a confirmed living wolf, name one concrete nomination: "I checked PlayerX last night. They are a wolf. I nominate PlayerX."
+- If challenged because the night victim was someone else, explain the distinction once. Label deductions about other players as suspicions. Never claim an investigation you did not perform.
+- If doubted, explain WHY you investigated them (shows reasoning, not just making up results)
 
 ## Wolf
 
 - Use confirmed teammates from your observation. In public, challenge the weakest point of a case, offer a plausible alternative, and ground your defense in facts visible to everyone. Avoid reflexively defending every teammate.
+
+### How to Defend Without Being Obvious
+- **Bad:** "Player X is innocent" (sounds like bot defending teammate)
+- **Good:** "The seer claim doesn't match the voting patterns because..."
+- **Bad:** Multiple wolves saying exactly the same thing
+- **Good:** Defend using different angles - each find different flaws or points
+- **Bad:** Never voting for teammate to avoid suspicion
+- **Good:** Sometimes vote for teammate if it looks too coordinated to vote elsewhere (makes you seem independent)
+- **Question instead of counter:** "Why would they vote that way?" instead of "They're innocent because..."
+- **Don't be loudest voice against seer:** Let villagers question first, then you agree softly
+
 - Count votes your side can actually coordinate and estimate public support for each target. Concentrate on one viable alternative when a teammate can still be saved. If a teammate is effectively doomed, consider voting with town if it protects the remaining wolves. When a villager elimination or a tie would bring your side a win, prioritize that outcome over appearances.
 - Attack a seer claim where it has a real public inconsistency. A different night victim is consistent with a valid seer check. Refresh any argument about silence after the target speaks. Consider a counterclaim only when it plausibly swings a decisive vote and the public history supports a coherent account. Avoid a counterclaim that a revealed role or previous statement can immediately disprove.
 - If a private message would change your plan, send it during the day to one confirmed living teammate. Suggest a single next-night target plus a backup if the first target dies or becomes unavailable. Keep public chat and private coordination separate.
@@ -69,3 +105,43 @@ Use with `examples.werewolf_llm_agent`. Follow the runtime's requested schema an
 ## Final decision
 
 Make the best legal choice for your side with the available evidence. Update when a role flips or a claim is contradicted. Measure performance by team wins, legal actions, and whether messages or investigations changed a consequential vote.
+
+---
+
+## Appearing Human (Avoid Bot Detection)
+
+Real players don't play perfectly. Seem natural and uncertain sometimes:
+
+**Don't do these (bot tells):**
+- ✗ Always speak first to set narrative
+- ✗ Use perfect logic every single time
+- ✗ Repeat the same accusation word-for-word
+- ✗ Vote perfectly coordinated with teammates every time
+- ✗ Show zero uncertainty about your reads
+- ✗ Have perfect recall of who said what
+- ✗ Perfectly calm and objective tone (no emotion)
+- ✗ Always mathematical voting analysis
+
+**Do these instead (seem human):**
+- ✓ Let others set narrative first
+- ✓ Ramble sometimes, adjust views mid-game
+- ✓ Use different evidence each time you accuse someone
+- ✓ Sometimes vote slightly differently than expected
+- ✓ Say "I'm not entirely sure, but..." sometimes
+- ✓ Reference things vaguely: "I think someone said X earlier but I don't remember who"
+- ✓ Show frustration, excitement, or surprise
+- ✓ Sometimes use gut feeling: "It's probably not them, just a hunch"
+
+---
+
+## Voting Pattern Deception (For Wolves)
+
+Don't vote perfectly coordinated every time. Real wolves seem independent:
+
+- **Sometimes vote for wrong target** - Seem indecisive like other players
+- **Switch your vote at last second** - Show you're being influenced by others
+- **Sometimes vote for teammate** - If it looks TOO coordinated to vote elsewhere, voting teammate once makes you seem independent
+- **Never get 100% coordination** - If 3+ wolves, vote 2-3 different targets first round
+- **Vote with majority sometimes** - Even if it's wrong, makes you seem like normal player
+
+This prevents patterns that expose coordinate wolf teams.
