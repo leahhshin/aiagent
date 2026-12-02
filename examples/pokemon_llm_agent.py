@@ -588,12 +588,30 @@ Return 4 species names from your roster."""
                 first_action = state.legal_actions[0]
                 if hasattr(first_action, 'input') and isinstance(first_action.input, dict):
                     template = first_action.input.get("action", {})
+                    
+                    # Try to get roster from template (this is the definitive list)
+                    if isinstance(template, dict):
+                        roster = template.get("roster", [])
+                        if isinstance(roster, list) and len(roster) >= 4:
+                            # Validate all are real Pokemon (not placeholders)
+                            valid_roster = [p for p in roster[:6] if isinstance(p, str) and len(p) > 0 and p != "pokemon1"]
+                            if len(valid_roster) >= 4:
+                                best_4 = valid_roster[:4]
+                                best_leads = best_4[:2]
+                                print(f"✅ Fallback (template roster): Selected {best_4}, leads {best_leads}")
+                                return {
+                                    "type": "select_lineup",
+                                    "bring": best_4,
+                                    "leads": best_leads
+                                }
+                    
+                    # Fallback: try "bring" key if roster isn't there
                     if isinstance(template, dict) and "bring" in template:
                         bring = template.get("bring", [])[:4]
                         leads = bring[:2]
                         # Validate that these are real Pokemon
                         if bring and all(isinstance(p, str) and len(p) > 0 and p != "pokemon1" for p in bring):
-                            print(f"✅ Fallback (template): Selected {bring}, leads {leads}")
+                            print(f"✅ Fallback (template bring): Selected {bring}, leads {leads}")
                             return {
                                 "type": "select_lineup",
                                 "bring": bring,
@@ -601,15 +619,15 @@ Return 4 species names from your roster."""
                             }
         except Exception as e:
             print(f"⚠️  Team preview fallback extraction failed: {e}")
+            import traceback
+            traceback.print_exc()
         
-        # Last resort: return first legal action unchanged
-        # This should rarely happen
-        print(f"⚠️  CRITICAL: Unable to build valid team preview, returning first legal action")
+        # Last resort: Check if we have ANYTHING we can use
+        print(f"⚠️  CRITICAL: Unable to build valid team preview")
+        print(f"   my_team_names: {self.my_team_names}")
+        print(f"   observation keys: {observation.keys() if 'observation' in locals() else 'N/A'}")
         if state.legal_actions:
-            return state.legal_actions[0]
-        
-        # Absolutely final fallback (should never reach here)
-        print(f"🚨 CATASTROPHIC: No legal actions available!")
+            print(f"   legal_actions[0].input: {state.legal_actions[0].input}")
         return None
     
     def _score_team_preview(self, my_four: list[str], opponent_six: list[str]) -> float:
