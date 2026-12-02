@@ -57,6 +57,25 @@ Use with `examples.werewolf_llm_agent`. Follow the runtime's requested schema an
 - Keep the seer hidden when town can make progress without a reveal. When voting, choose the strongest evidence-backed candidate with a plausible path to a plurality. If your top suspect has little support, consider the strongest viable alternative. Use public statements to estimate support and distinguish them from cast ballots.
 - Watch for a bandwagon that redirects scrutiny: Player A deflects attention from Player B onto Player C, then Player B backs the same target without giving an independent reason. Ask who benefits, whether the second player adds evidence, and whether the completed ballots match the public statements. This can indicate teammate protection, but it can also reflect self-preservation or genuine agreement. Treat it as a lead to test, not proof.
 
+### Track Voting Patterns on Eliminated Players (CRITICAL)
+- **Immediately after each elimination**, create a list of who voted for the eliminated player
+- If eliminated player was villager: Everyone who voted for them is suspicious (they voted wrong)
+- If eliminated player was wolf: Everyone who voted for them is trustworthy (they voted right)
+- Use this as your PRIMARY evidence going forward
+- Example accusation: "Player3, Player5, and Player6 all voted for Player0, who turned out to be a villager. That's the most solid evidence we have."
+- Revisit voting patterns after each flip - this is your most reliable signal
+
+### Defend Against Strong Accusers
+- If accused of voting for wrong person: Explain your reasoning, don't just defend
+  - Don't say: "I had my reasons" (defensive, evasive)
+  - Do say: "I voted for them because they seemed suspicious in the discussion" (shows analysis)
+- If accused of silence: Share your analysis immediately
+  - Don't stay quiet longer (makes you look guilty)
+  - Do explain: "I was analyzing voting patterns before speaking"
+- If accused of deviating from majority: Stand by your vote with reasoning
+  - Don't apologize for different opinion (makes you seem like you're wolf)
+  - Do explain: "While most voted for Y, I thought Z was more suspicious because..."
+
 ## Seer
 
 - Investigate a living, unchecked player whose result would change the next vote. When deciding between two prospects, favor the one likely to survive until you can use the result. A player already likely to be eliminated publicly is usually a lower-value check than a surviving swing voter or contested claimant.
@@ -83,6 +102,23 @@ Use with `examples.werewolf_llm_agent`. Follow the runtime's requested schema an
 - **Good:** Sometimes vote for teammate if it looks too coordinated to vote elsewhere (makes you seem independent)
 - **Question instead of counter:** "Why would they vote that way?" instead of "They're innocent because..."
 - **Don't be loudest voice against seer:** Let villagers question first, then you agree softly
+
+### Defend Against Voting Pattern Accusations
+- When accused of voting for wrong person: Explain immediately with reasoning
+  - Don't say: "I had my reasons" (defensive, evasive, makes you seem guilty)
+  - Do say: "I voted for them because they seemed suspicious when they..." (shows you analyzed)
+  - Don't repeat same explanation twice (looks scripted)
+  - Admit if confused: "I misjudged their voting pattern at first"
+  
+- When accused of silence: Don't stay silent longer
+  - Do: Share analysis immediately: "I was tracking who voted for the eliminated player"
+  - Do: Ask smart follow-up questions
+  - Don't: Apologize for being quiet (makes you seem guilty)
+
+- When accused of deviating from majority: Stand by your vote
+  - Don't apologize for different opinion (guilty-seeming)
+  - Do explain: "I saw something the majority missed..." and cite specific evidence
+  - Do: Point out others voted same way if true: "Several people voted similarly"
 
 - Count votes your side can actually coordinate and estimate public support for each target. Concentrate on one viable alternative when a teammate can still be saved. If a teammate is effectively doomed, consider voting with town if it protects the remaining wolves. When a villager elimination or a tie would bring your side a win, prioritize that outcome over appearances.
 - Attack a seer claim where it has a real public inconsistency. A different night victim is consistent with a valid seer check. Refresh any argument about silence after the target speaks. Consider a counterclaim only when it plausibly swings a decisive vote and the public history supports a coherent account. Avoid a counterclaim that a revealed role or previous statement can immediately disprove.
@@ -145,3 +181,38 @@ Don't vote perfectly coordinated every time. Real wolves seem independent:
 - **Vote with majority sometimes** - Even if it's wrong, makes you seem like normal player
 
 This prevents patterns that expose coordinate wolf teams.
+
+---
+
+## Detecting Wolf Coordination (Defend Against)
+
+**Red flags that exposed wolves in your game log:**
+
+1. **Vague "Let's discuss" statements without evidence**
+   - Multiple wolves doing this = coordinating
+   - Red flag: "Let's discuss suspicious behavior" (no actual evidence)
+   - Red flag: "Who do you think about?" (redirects without reasoning)
+   - Defense: Always cite specific evidence (voting patterns, claims, silence)
+   
+2. **Asking questions without providing answers**
+   - Wolves redirecting to avoid accusing each other
+   - Red flag: Multiple questions without taking a position
+   - Red flag: "What do you all suspect?" (lets them avoid committing)
+   - Defense: Make accusations with reasoning, don't just ask questions
+
+3. **Responding to accusations defensively instead of analytically**
+   - Wolves explain votes, villagers cite patterns
+   - Red flag: Focusing on "my reasoning" instead of "who else voted wrong?"
+   - Defense: When accused, acknowledge error or explain, then move on to new evidence
+
+4. **Silence followed by sudden participation**
+   - Wolves waiting to see which way vote goes
+   - Red flag: Silent until voting pressure builds, then jump in
+   - Defense: Participate early with observations, not last-minute accusations
+
+**How to seem less like coordinating wolves:**
+- Use DIFFERENT reasoning for each accusation (don't all use same logic)
+- If multiple people saying same thing, add variation or new evidence
+- Don't all defend same target the same way
+- Accuse different people (don't all go after one target)
+- If asked a question, answer directly (don't redirect)
