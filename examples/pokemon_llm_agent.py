@@ -564,11 +564,24 @@ Return 4 species names from your roster."""
                     sorted_names = sorted(my_poke_names, key=lambda p: self._get_meta_priority(p), reverse=True)
                     best_4 = sorted_names[:4]
                     best_leads = best_4[:2]
+                    print(f"✅ Fallback: Selected {best_4}, leads {best_leads}")
                     return {
                         "type": "select_lineup",
                         "bring": best_4,
                         "leads": best_leads
                     }
+            
+            # Try draft history as backup
+            if self.my_team_names and len(self.my_team_names) >= 4:
+                sorted_names = sorted(self.my_team_names, key=lambda p: self._get_meta_priority(p), reverse=True)
+                best_4 = sorted_names[:4]
+                best_leads = best_4[:2]
+                print(f"✅ Fallback (draft history): Selected {best_4}, leads {best_leads}")
+                return {
+                    "type": "select_lineup",
+                    "bring": best_4,
+                    "leads": best_leads
+                }
             
             # If that fails, try to extract from legal action template
             if state.legal_actions:
@@ -578,21 +591,26 @@ Return 4 species names from your roster."""
                     if isinstance(template, dict) and "bring" in template:
                         bring = template.get("bring", [])[:4]
                         leads = bring[:2]
-                        return {
-                            "type": "select_lineup",
-                            "bring": bring,
-                            "leads": leads
-                        }
+                        # Validate that these are real Pokemon
+                        if bring and all(isinstance(p, str) and len(p) > 0 and p != "pokemon1" for p in bring):
+                            print(f"✅ Fallback (template): Selected {bring}, leads {leads}")
+                            return {
+                                "type": "select_lineup",
+                                "bring": bring,
+                                "leads": leads
+                            }
         except Exception as e:
             print(f"⚠️  Team preview fallback extraction failed: {e}")
         
-        # Absolute last resort: just return first action template if nothing else works
-        # This should never happen but prevents complete failure
-        return {
-            "type": "select_lineup",
-            "bring": ["pokemon1", "pokemon2", "pokemon3", "pokemon4"],
-            "leads": ["pokemon1", "pokemon2"]
-        }
+        # Last resort: return first legal action unchanged
+        # This should rarely happen
+        print(f"⚠️  CRITICAL: Unable to build valid team preview, returning first legal action")
+        if state.legal_actions:
+            return state.legal_actions[0]
+        
+        # Absolutely final fallback (should never reach here)
+        print(f"🚨 CATASTROPHIC: No legal actions available!")
+        return None
     
     def _score_team_preview(self, my_four: list[str], opponent_six: list[str]) -> float:
         """Score a 4-Pokémon team against opponent's 6."""
