@@ -207,6 +207,41 @@ class PokemonLLMAgent:
             return True
         return False
 
+    def _is_high_synergy_combo(self, pokemon1: str, pokemon2: str) -> bool:
+        """Check for known high-synergy Pokemon pairs."""
+        p1 = pokemon1.lower().replace(" ", "-").replace("'", "")
+        p2 = pokemon2.lower().replace(" ", "-").replace("'", "")
+        
+        # Known powerful combos (Chi-Yu + Amoonguss, etc)
+        high_synergy_pairs = [
+            ("chi-yu", "amoonguss"),
+            ("amoonguss", "chi-yu"),
+            ("torkoal", "trick-room"),
+            ("indeedee", "sweeper"),  # Generic sweeper + Tailwind
+            ("gyarados", "amoonguss"),
+            ("flutter-mane", "support"),
+        ]
+        
+        for pair in high_synergy_pairs:
+            if (p1, p2) == pair or (p2, p1) == pair:
+                return True
+            # Also check partial matches
+            if pair[0] in p1 and pair[1] in p2:
+                return True
+            if pair[1] in p1 and pair[0] in p2:
+                return True
+        
+        return False
+
+    def _is_support_pokemon(self, name: str) -> bool:
+        """Check if Pokemon is primarily a support Pokemon."""
+        name_lower = name.lower()
+        support_indicators = [
+            "amoonguss", "indeedee", "torkoal", "grimmsnarl", "urshifu",
+            "venomoth", "baton", "redirect", "follow", "taunt", "spore"
+        ]
+        return any(indicator in name_lower for indicator in support_indicators)
+
     def _llm_decide_draft_pick(
         self,
         available_cards: list[dict],
@@ -631,7 +666,10 @@ Return 4 species names from your roster."""
         return None
     
     def _score_team_preview(self, my_four: list[str], opponent_six: list[str]) -> float:
-        """Score a 4-Pokémon team against opponent's 6."""
+        """Score a 4-Pokémon team against opponent's 6.
+        
+        Includes synergy detection for powerful combos like Chi-Yu + Amoonguss.
+        """
         my_coverage = self._calculate_type_coverage(my_four)
         opp_coverage = self._calculate_type_coverage(opponent_six)
         
@@ -654,11 +692,19 @@ Return 4 species names from your roster."""
             for poke2 in my_four[i+1:]:
                 if self._has_type_synergy(poke1, poke2):
                     synergy += 3
+                # Check for high-synergy combos (Chi-Yu + Amoonguss, etc)
+                if self._is_high_synergy_combo(poke1, poke2):
+                    synergy += 10  # Massive bonus for known powerful combos
         
         # Score based on meta value
         meta_value = sum(self._get_meta_priority(p) for p in my_four)
         
-        return type_advantage * 2 + synergy * 1.5 + meta_value * 0.5
+        # Offensive team composition (attacker + support)
+        has_support = any(self._is_support_pokemon(p) for p in my_four)
+        has_attackers = sum(1 for p in my_four if not self._is_support_pokemon(p))
+        team_balance = 5 if (has_support and has_attackers >= 2) else 0
+        
+        return type_advantage * 2 + synergy * 2.0 + meta_value * 0.5 + team_balance
 
     def _choose_leads_llm(
         self, my_four: list[str], opponent_six: list[str], time_budget: float
